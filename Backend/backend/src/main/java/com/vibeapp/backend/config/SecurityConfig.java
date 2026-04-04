@@ -9,6 +9,7 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -71,9 +72,12 @@ public class SecurityConfig {
                     "/api/auth/register",
                     "/api/auth/login",
                     "/health",
-                    "/error"    // Spring's error page — must be public so
+                    "/error",   // Spring's error page — must be public so
                                 // server errors show as 500 (with details)
                                 // instead of being masked as 403 Forbidden.
+                    "/ws/**"    // WebSocket handshake endpoint.
+                                // Auth happens via STOMP interceptor, not
+                                // the HTTP security filter chain.
                 ).permitAll()
 
                 // EVERYTHING ELSE requires a valid JWT
@@ -136,5 +140,23 @@ public class SecurityConfig {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
         return new ProviderManager(provider);
+    }
+
+    /**
+     * WebSocket Security Bypass — Let WebSocket requests skip
+     * the entire Spring Security filter chain.
+     *
+     * WHY THIS IS NEEDED:
+     * WebSocket handshakes are HTTP requests (GET with Upgrade header).
+     * Without this, Spring Security intercepts the handshake and
+     * blocks it because there's no JWT in the HTTP request.
+     *
+     * WebSocket auth happens at the STOMP layer instead, using our
+     * WebSocketAuthInterceptor which reads the JWT from the STOMP
+     * CONNECT frame's native headers.
+     */
+    @Bean
+    public WebSecurityCustomizer webSecurityCustomizer() {
+        return web -> web.ignoring().requestMatchers("/ws/**");
     }
 }

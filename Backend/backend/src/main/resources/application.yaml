@@ -161,6 +161,13 @@ server:
   # After startup, hit http://localhost:8090/health
   port: 8090
 
+  # Show actual error messages in responses (dev only).
+  # Without this, Spring Boot returns generic "Bad Request"
+  # without telling you WHY. Turn off in production.
+  error:
+    include-message: always
+    include-binding-errors: always
+
 # =============================================================
 # LOGGING — Control how much detail appears in the console
 # =============================================================
