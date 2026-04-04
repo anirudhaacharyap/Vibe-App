@@ -78,13 +78,13 @@ spring:
         # readable instead of one giant line.
         format_sql: true
 
-        # "dialect" tells Hibernate which SQL flavor to generate.
-        # Hibernate 7.x CAN auto-detect this, but only if the
-        # DB connection succeeds at startup. If PostgreSQL is
-        # temporarily unreachable, auto-detection fails and
-        # causes a hard crash. Setting it explicitly acts as a
-        # fallback. The deprecation warning is harmless.
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+        # DIALECT NOTE:
+        # We do NOT set hibernate.dialect explicitly here.
+        # With hibernate-spatial on the classpath, Hibernate
+        # auto-detects a spatial-aware PostgreSQLDialect that
+        # registers PostGIS functions (ST_DWithin, ST_Distance,
+        # ST_MakePoint, etc.). Setting the dialect manually can
+        # block these functions from being available.
 
     # "open-in-view: false" disables a controversial Spring
     # feature that keeps database connections open during HTTP

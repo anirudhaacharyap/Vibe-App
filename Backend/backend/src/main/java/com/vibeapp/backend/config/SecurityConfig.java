@@ -70,7 +70,10 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/api/auth/register",
                     "/api/auth/login",
-                    "/health"
+                    "/health",
+                    "/error"    // Spring's error page — must be public so
+                                // server errors show as 500 (with details)
+                                // instead of being masked as 403 Forbidden.
                 ).permitAll()
 
                 // EVERYTHING ELSE requires a valid JWT

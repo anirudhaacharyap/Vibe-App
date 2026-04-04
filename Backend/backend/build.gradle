@@ -29,6 +29,13 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
     runtimeOnly 'org.postgresql:postgresql'
 
+    // Hibernate Spatial — adds support for PostGIS geometry types
+    // (Point, Polygon, etc.) in JPA entities. Without this,
+    // Hibernate cannot map a "geometry(Point,4326)" column to
+    // a Java field. The version is managed by Spring Boot's BOM
+    // to match hibernate-core automatically.
+    implementation 'org.hibernate.orm:hibernate-spatial'
+
     // JJWT — Java JWT library for generating and validating tokens
     // jjwt-api:     the interfaces your code compiles against
     // jjwt-impl:    the runtime implementation (loaded automatically)

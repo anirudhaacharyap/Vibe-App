@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import org.locationtech.jts.geom.Point;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -91,6 +92,23 @@ public class User implements UserDetails {
      */
     @Column(name = "fcm_token")
     private String fcmToken;
+
+    /**
+     * GPS location stored as a PostGIS geometry Point.
+     *
+     * SRID 4326 = WGS84 — the coordinate system used by GPS
+     * satellites and every smartphone on Earth. Coordinates are
+     * stored as (longitude, latitude) in the database.
+     *
+     * Nullable because users don't have a location until they
+     * explicitly share it from the mobile app.
+     *
+     * The columnDefinition tells PostgreSQL to create this column
+     * as a PostGIS geometry type that only accepts 2D Points
+     * in the WGS84 coordinate system.
+     */
+    @Column(columnDefinition = "geometry(Point,4326)")
+    private Point location;
 
     /**
      * Timestamp of when this account was created.
@@ -242,5 +260,13 @@ public class User implements UserDetails {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Point getLocation() {
+        return location;
+    }
+
+    public void setLocation(Point location) {
+        this.location = location;
     }
 }
