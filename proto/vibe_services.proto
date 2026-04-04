@@ -1,0 +1,124 @@
+// We use proto3, which is the latest version of the Protocol Buffers language.
+// It's cleaner and safer than proto2.
+syntax = "proto3";
+
+// This is the package name used within the protobuf file itself to prevent naming conflicts.
+package vibeapp;
+
+// --- Java Specific Options ---
+// Tells the generator to put all Java stubs inside this package structure: "com.vibeapp.grpc"
+option java_package = "com.vibeapp.grpc";
+// The name of the wrapper Java class that will hold all the generated classes.
+option java_outer_classname = "VibeServices";
+// Highly recommended option: generates a separate .java file for each message/service
+// instead of stuffing them all into the single VibeServices.java wrapper.
+option java_multiple_files = true;
+
+// ====================================================================
+// MusicService: Generates vectors and compares music tastes
+// ====================================================================
+service MusicService {
+  // Converts a user's listening history into a mathematical vector
+  // for similarity comparison.
+  rpc Vectorize (VectorizeRequest) returns (FloatVector);
+
+  // Compares two users' music taste vectors to get a cosine similarity score.
+  rpc Score (ScoreRequest) returns (ScoreResponse);
+
+  // Scores one base user's vector against many other users' vectors
+  // in a single gRPC call (used for feed generation).
+  rpc BatchScore (BatchScoreRequest) returns (BatchScoreResponse);
+}
+
+// --------------------------------------------------------------------
+// Messages for MusicService
+// --------------------------------------------------------------------
+
+// Input for the Vectorize rpc.
+// Repeated fields act like Lists in Java or Python.
+message VectorizeRequest {
+  // A list of artist names the user has listened to.
+  repeated string artist_names = 1;
+  
+  // A list of play weights (how often the user played each artist, normalised 0.0-1.0).
+  // The indices align with the artist_names list.
+  repeated float play_weights = 2;
+}
+
+// A generic message to hold our 100-dimensional mathematical vector.
+message FloatVector {
+  // A list of floats representing the generated user taste vector.
+  repeated float values = 1;
+}
+
+// Input for the Score rpc. We need two vectors to compare.
+message ScoreRequest {
+  // The first user's taste vector
+  FloatVector vector_a = 1;
+  
+  // The second user's taste vector
+  FloatVector vector_b = 2;
+}
+
+// Output for the Score rpc.
+message ScoreResponse {
+  // Cosine similarity score, ranging from 0.0 to 1.0
+  float similarity_score = 1;
+}
+
+// Input for the BatchScore rpc.
+message BatchScoreRequest {
+  // The base vector (e.g., the current user)
+  FloatVector base_vector = 1;
+  
+  // A list of vectors to compare against the base vector
+  repeated FloatVector comparison_vectors = 2;
+}
+
+// Output for the BatchScore rpc.
+message BatchScoreResponse {
+  // A list of scores (one score per comparison).
+  repeated float scores = 1;
+}
+
+
+// ====================================================================
+// EventService: Analyzes user locations for clustering
+// ====================================================================
+service EventService {
+  // Analyzes GPS coordinates to detect if 15+ users are gathered 
+  // within ~50 metres of each other using DBSCAN clustering.
+  rpc DetectCluster (DetectClusterRequest) returns (DetectClusterResponse);
+}
+
+// --------------------------------------------------------------------
+// Messages for EventService
+// --------------------------------------------------------------------
+
+// Represents a single user's coordinate.
+message UserCoordinate {
+  string user_id = 1;
+  double lat = 2;    // Latitude
+  double lng = 3;    // Longitude
+}
+
+// Input for the DetectCluster rpc.
+message DetectClusterRequest {
+  // A list of GPS coordinates with associated user IDs.
+  repeated UserCoordinate coordinates = 1;
+}
+
+// Output for the DetectCluster rpc.
+message DetectClusterResponse {
+  // True if an event cluster is detected, false otherwise.
+  bool is_event = 1;
+  
+  // The center latitude of the detected cluster.
+  double center_lat = 2;
+  
+  // The center longitude of the detected cluster.
+  double center_lng = 3;
+  
+  // The number of users found within this cluster.
+  int32 user_count = 4;
+}

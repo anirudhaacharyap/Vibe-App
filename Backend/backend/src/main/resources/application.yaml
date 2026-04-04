@@ -1,0 +1,197 @@
+# =============================================================
+# Vibe App — Spring Boot Configuration
+# =============================================================
+#
+# This file tells Spring Boot HOW to connect to all the
+# services running in Docker (PostgreSQL, Redis, Kafka),
+# and HOW to behave at startup.
+#
+# YAML uses indentation (2 spaces) to show hierarchy — just
+# like docker-compose.yml. Spring reads this automatically
+# at startup from src/main/resources/.
+# =============================================================
+
+# ----- SPRING CONFIGURATION -----
+spring:
+
+  # "application.name" gives your app an identity. It shows up
+  # in logs, metrics, and service-discovery tools. Think of it
+  # as your app's "display name".
+  application:
+    name: vibe-app
+
+
+  # ===========================================================
+  # 1. DATASOURCE — How Spring connects to PostgreSQL
+  # ===========================================================
+  # Spring uses a "DataSource" abstraction to manage database
+  # connections. Under the hood it uses HikariCP, the fastest
+  # Java connection pool.
+  datasource:
+
+    # JDBC URL — the address of your database.
+    # Format: jdbc:postgresql://HOST:PORT/DATABASE_NAME
+    #   - localhost  → your machine (where Docker maps the port)
+    #   - 5433       → Docker maps host:5433 → container:5432
+    #                  (5432 is taken by native PostgreSQL)
+    #   - vibeapp    → the database created by docker-compose
+    url: jdbc:postgresql://localhost:5433/vibeapp
+
+    # The username and password must match what you set in
+    # docker-compose.yml under POSTGRES_USER / POSTGRES_PASSWORD.
+    username: vibe
+    password: localdev
+
+    # The JDBC driver class. Spring can auto-detect this from
+    # the URL, but being explicit avoids surprises.
+    driver-class-name: org.postgresql.Driver
+
+  # ===========================================================
+  # 2. JPA / HIBERNATE — How Spring maps Java objects to tables
+  # ===========================================================
+  # JPA (Java Persistence API) is a standard for ORM
+  # (Object-Relational Mapping). Hibernate is the most popular
+  # implementation. Spring Boot auto-configures it for you.
+  jpa:
+
+    # "hibernate.ddl-auto" controls what Hibernate does with
+    # your database schema (tables, columns) at startup:
+    #   - none     → do nothing (production)
+    #   - validate → check schema matches entities, fail if not
+    #   - update   → add new tables/columns, never drops anything
+    #   - create   → drop and recreate every time (data loss!)
+    #   - create-drop → like create, but drops on shutdown too
+    #
+    # "update" is perfect for development: as you add @Entity
+    # classes, Hibernate creates matching tables automatically.
+    hibernate:
+      ddl-auto: update
+
+    # "show-sql: true" prints every SQL query Hibernate runs
+    # to the console. Invaluable for learning what Hibernate
+    # does behind the scenes. Turn OFF in production (noisy).
+    show-sql: true
+
+    properties:
+      hibernate:
+        # "format_sql" pretty-prints the SQL queries so they're
+        # readable instead of one giant line.
+        format_sql: true
+
+        # "dialect" tells Hibernate which SQL flavor to generate.
+        # Hibernate 7.x CAN auto-detect this, but only if the
+        # DB connection succeeds at startup. If PostgreSQL is
+        # temporarily unreachable, auto-detection fails and
+        # causes a hard crash. Setting it explicitly acts as a
+        # fallback. The deprecation warning is harmless.
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+    # "open-in-view: false" disables a controversial Spring
+    # feature that keeps database connections open during HTTP
+    # response rendering. It's a known source of performance
+    # problems. Best practice is to turn it off.
+    open-in-view: false
+
+  # ===========================================================
+  # 3. REDIS — In-memory cache and session store
+  # ===========================================================
+  # Spring Data Redis auto-configures a RedisTemplate and
+  # connection factory from these properties.
+  data:
+    redis:
+      # Host where Redis is running. Docker maps container port
+      # 6379 → localhost:6379 on your machine.
+      host: localhost
+
+      # Redis's default port. Must match the port mapping in
+      # docker-compose.yml.
+      port: 6379
+
+      # Connection timeout — how long to wait when establishing
+      # a new connection to Redis before giving up.
+      connect-timeout: 5000
+
+  # ===========================================================
+  # 4. KAFKA — Event streaming / message queue
+  # ===========================================================
+  # Spring for Apache Kafka auto-configures a KafkaTemplate
+  # (for sending messages) and consumer containers (for
+  # receiving messages) from these properties.
+  kafka:
+
+    # "bootstrap-servers" is the address your app uses to
+    # discover the Kafka cluster. Even if there are many
+    # brokers, you only need to list one — it will tell your
+    # app about the rest.
+    bootstrap-servers: localhost:9092
+
+    # --- PRODUCER settings ---
+    # A producer SENDS messages to Kafka topics.
+    producer:
+      # Serializers convert your Java objects into bytes for
+      # transmission. StringSerializer handles plain strings.
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+    # --- CONSUMER settings ---
+    # A consumer READS messages from Kafka topics.
+    consumer:
+      # "group-id" identifies which consumer group this app
+      # belongs to. Kafka uses this to track which messages
+      # have been read. All instances of the same app should
+      # use the same group-id.
+      group-id: vibeapp-group
+
+      # "auto-offset-reset" controls what happens when a
+      # consumer starts for the first time (no committed offset):
+      #   - earliest → read from the very beginning of the topic
+      #   - latest   → only read NEW messages going forward
+      # "earliest" is best for dev so you don't miss anything.
+      auto-offset-reset: earliest
+
+      # Deserializers convert bytes back into Java objects.
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+# =============================================================
+# SERVER CONFIGURATION
+# =============================================================
+server:
+  # The HTTP port your Spring Boot app listens on.
+  # After startup, hit http://localhost:8090/health
+  port: 8090
+
+# =============================================================
+# LOGGING — Control how much detail appears in the console
+# =============================================================
+logging:
+  level:
+    # Show INFO-level Spring logs (startup, bean creation, etc.)
+    org.springframework: INFO
+
+    # Show Hibernate SQL parameter values (complements show-sql).
+    # DEBUG level shows the actual values bound to ? placeholders.
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+    # Show Kafka consumer/producer activity
+    org.apache.kafka: INFO
+
+# =============================================================
+# JWT CONFIGURATION
+# =============================================================
+# Custom properties for our JwtUtil component.
+# These are NOT built-in Spring properties — we defined them
+# ourselves and read them with @Value in JwtUtil.java.
+app:
+  jwt:
+    # Secret key for signing JWT tokens with HMAC-SHA256.
+    # MUST be at least 64 characters (256 bits) for HS256.
+    # In production, load this from an environment variable
+    # or a secrets manager — NEVER commit real secrets to git.
+    secret: vibeapp-jwt-secret-key-for-local-development-only-change-in-production-2026-minimum-64-chars!!
+
+    # Token expiration time in milliseconds.
+    # 86400000 ms = 24 hours.
+    # After this, the client must log in again to get a new token.
+    expiration-ms: 86400000

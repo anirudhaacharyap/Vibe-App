@@ -1,0 +1,335 @@
+# =============================================================
+# Vibe App — Docker Compose Configuration
+# =============================================================
+#
+# WHAT IS DOCKER COMPOSE?
+# -----------------------
+# Docker Compose lets you define and run MULTIPLE Docker
+# containers (called "services") with a single command:
+#
+#   docker compose up
+#
+# Instead of manually running 4 separate "docker run" commands
+# with dozens of flags, you describe everything in this YAML
+# file, and Compose handles it all for you.
+#
+# HOW TO READ THIS FILE
+# ---------------------
+# YAML uses indentation (2 spaces) to show hierarchy.
+# Think of it like nested bullet points:
+#
+#   services:          <-- top-level key
+#     postgres:        <-- a service named "postgres"
+#       image: ...     <-- setting for that service
+#
+# Lines starting with "#" are comments (ignored by Docker).
+# =============================================================
+
+# ----- SERVICES -----
+# Each key under "services" becomes one running container.
+# Docker Compose also creates a private network so all these
+# containers can talk to each other by name (e.g. "postgres",
+# "redis", "kafka") — no IP addresses needed.
+
+services:
+
+  # ===========================================================
+  # 1. POSTGRESQL with PostGIS & pgvector
+  # ===========================================================
+  # PostgreSQL is a powerful open-source relational database.
+  # PostGIS adds geospatial capabilities (finding users nearby).
+  # pgvector adds vector/embedding storage (AI similarity search).
+  postgres:
+
+    # "build" tells Docker Compose to build an image from a Dockerfile
+    # instead of just downloading one.
+    # "./postgres" points to the folder containing our Dockerfile.
+    build: ./postgres
+
+    # "container_name" gives your container a human-readable
+    # name instead of a random hash like "a1b2c3d4e5".
+    container_name: vibeapp-postgres
+
+    # "environment" sets environment variables INSIDE the
+    # container. The PostgreSQL image reads these on first
+    # startup to create the database and user automatically.
+    environment:
+      # POSTGRES_DB — the database to create on first boot.
+      POSTGRES_DB: vibeapp
+
+      # POSTGRES_USER — the superuser account name.
+      POSTGRES_USER: vibe
+
+      # POSTGRES_PASSWORD — password for the above user.
+      # In production you would use Docker secrets, but
+      # for local dev a simple string is fine.
+      POSTGRES_PASSWORD: localdev
+
+    # "ports" maps a port on YOUR machine (the host) to a
+    # port INSIDE the container.
+    # "5433:5432" means: when you connect to localhost:5433,
+    # Docker forwards it to the container's port 5432.
+    # We use 5433 (not 5432) because a native PostgreSQL
+    # installation is already running on port 5432.
+    ports:
+      - "5433:5432"
+
+    # "volumes" attach storage to the container.
+    #
+    # Problem: Containers are ephemeral — when you delete one,
+    # all its data disappears. That's bad for a database!
+    #
+    # Solution: A "volume" is persistent storage managed by
+    # Docker. Even if you delete and recreate the container,
+    # the volume (and your data) survives.
+    #
+    # We define TWO volume mounts here:
+    volumes:
+      # 1. Named volume "pgdata" → stores all PostgreSQL data
+      #    files. This is the persistent storage.
+      - pgdata:/var/lib/postgresql/data
+
+      # 2. Bind mount — copies our init.sql file into the
+      #    special folder /docker-entrypoint-initdb.d/.
+      #    PostgreSQL automatically runs any .sql files in
+      #    this folder the FIRST time the container starts.
+      #    On subsequent starts it's ignored (data already exists).
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      #   ":ro" means "read-only" — the container can read
+      #   the file but cannot modify it on your host machine.
+
+    # "healthcheck" lets Docker periodically test whether the
+    # service is actually ready to accept connections, not just
+    # "running". Other services can use depends_on + condition
+    # to wait for this.
+    healthcheck:
+      # "pg_isready" is a utility that ships with PostgreSQL.
+      # It connects to the database and exits 0 if ready.
+      # -U vibe    → connect as user "vibe"
+      # -d vibeapp → check the "vibeapp" database
+      test: ["CMD-SHELL", "pg_isready -U vibe -d vibeapp"]
+
+      # How long to wait before running the first check.
+      interval: 10s
+
+      # If a single check takes longer than this, it's a fail.
+      timeout: 5s
+
+      # How many consecutive failures before the container is
+      # marked "unhealthy".
+      retries: 5
+
+      # Wait this long after the container starts before
+      # running the very first health check.
+      start_period: 30s
+
+    # "restart: unless-stopped" means:
+    #   - If the container crashes → restart it automatically.
+    #   - If your laptop restarts → restart it automatically.
+    #   - If YOU manually stop it (docker compose stop) → stay stopped.
+    # This is the sweet spot for local dev. "always" would
+    # fight you when you intentionally stop containers.
+    restart: unless-stopped
+
+  # ===========================================================
+  # 2. REDIS
+  # ===========================================================
+  # Redis is an in-memory key-value store. It's blazing fast
+  # because it keeps data in RAM, not on disk.
+  # Common uses: caching, session storage, rate limiting,
+  # real-time leaderboards, pub/sub messaging.
+  redis:
+    # "redis:7-alpine" means Redis version 7 on Alpine Linux.
+    # Alpine is a tiny Linux distro (~5 MB) that makes the
+    # image download much smaller and faster.
+    image: redis:7-alpine
+
+    container_name: vibeapp-redis
+
+    # Map host port 6379 → container port 6379.
+    # 6379 is Redis's default port.
+    ports:
+      - "6379:6379"
+
+    # Named volume to persist Redis data across restarts.
+    # By default Redis snapshots data to disk periodically.
+    volumes:
+      - redisdata:/data
+
+    # Healthcheck: "redis-cli ping" should return "PONG".
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    restart: unless-stopped
+
+  # ===========================================================
+  # 3. APACHE KAFKA (KRaft mode — no Zookeeper!)
+  # ===========================================================
+  # Kafka is a distributed event streaming platform.
+  # Think of it as a super-reliable message queue:
+  #   - Service A publishes an event: "user liked a post"
+  #   - Service B, C, D each consume that event independently
+  #
+  # KRaft mode: Kafka used to REQUIRE a separate service
+  # called Zookeeper for coordination. Starting with Kafka
+  # 3.3+, KRaft lets Kafka manage itself — one less container
+  # to worry about!
+  kafka:
+    # Confluent's Kafka image version 7.5.0.
+    image: confluentinc/cp-kafka:7.5.0
+
+    container_name: vibeapp-kafka
+
+    ports:
+      # 9092 is Kafka's default broker port.
+      # Your Spring Boot app will connect to localhost:9092.
+      - "9092:9092"
+
+    environment:
+      # --- KRaft Mode Configuration ---
+
+      # KAFKA_NODE_ID: Every Kafka node needs a unique integer ID.
+      # Since we only have one node, 1 is fine.
+      KAFKA_NODE_ID: 1
+
+      # KAFKA_PROCESS_ROLES: "broker,controller" means this
+      # single node acts as BOTH the message broker AND the
+      # cluster controller (the job Zookeeper used to do).
+      KAFKA_PROCESS_ROLES: "broker,controller"
+
+      # KAFKA_CONTROLLER_QUORUM_VOTERS: defines which nodes
+      # vote to elect a controller. Format: "nodeId@host:port"
+      # Since we have one node (ID 1), it votes for itself.
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:29093"
+
+      # KAFKA_LISTENERS: the network interfaces Kafka binds to.
+      # We define THREE listeners:
+      #   PLAINTEXT://0.0.0.0:9092  → for connections from
+      #       your host machine (localhost:9092)
+      #   CONTROLLER://0.0.0.0:29093 → internal controller
+      #       communication (KRaft protocol)
+      #   INTERNAL://0.0.0.0:29092 → for other Docker
+      #       containers to connect to Kafka
+      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093,INTERNAL://0.0.0.0:29092"
+
+      # KAFKA_ADVERTISED_LISTENERS: the addresses Kafka TELLS
+      # clients to use when connecting. This is crucial:
+      #   - From your host machine: use localhost:9092
+      #   - From other containers: use kafka:29092
+      #     ("kafka" resolves to this container's IP inside
+      #     Docker's private network)
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://localhost:9092,INTERNAL://kafka:29092"
+
+      # Maps each listener name to a security protocol.
+      # PLAINTEXT means no encryption (fine for local dev).
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT"
+
+      # Which listener to use for inter-broker communication.
+      KAFKA_INTER_BROKER_LISTENER_NAME: "INTERNAL"
+
+      # Which listener the controller uses.
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+
+      # --- Topic Defaults ---
+
+      # Since we have only ONE Kafka node, we can only have
+      # 1 replica. In production you'd have 3+ nodes and
+      # set this to 3 for fault tolerance.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+      # Let Kafka automatically create topics when a
+      # producer first writes to them. Convenient for dev;
+      # in production you'd set this to false and create
+      # topics explicitly.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+      # --- KRaft Cluster ID ---
+      # In KRaft mode, every node must share the same cluster ID.
+      # This can be any string — we use something descriptive.
+      CLUSTER_ID: "vibeapp-cluster-001"
+
+      # How many log partitions each auto-created topic gets.
+      # 1 is fine for local dev.
+      KAFKA_NUM_PARTITIONS: 1
+
+    # Named volume for Kafka's message log data.
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+
+    healthcheck:
+      # Use kafka-broker-api-versions to check if the broker
+      # is up and responding. It exits 0 if the broker is alive.
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+    restart: unless-stopped
+
+  # ===========================================================
+  # 4. NGINX (Reverse Proxy)
+  # ===========================================================
+  # Nginx acts as the "front door" for your app. All HTTP
+  # requests hit Nginx first, and Nginx routes them to the
+  # correct backend service based on the URL path.
+  #
+  # Why use a reverse proxy?
+  #   - Single entry point (one URL, many services behind it)
+  #   - Load balancing (spread traffic across multiple instances)
+  #   - SSL termination (HTTPS in one place)
+  #   - Static file serving (fast and efficient)
+  nginx:
+    # "nginx:alpine" — latest stable Nginx on Alpine Linux.
+    image: nginx:alpine
+
+    container_name: vibeapp-nginx
+
+    ports:
+      # Map host port 80 → container port 80.
+      # After starting, visit http://localhost in your browser.
+      - "80:80"
+
+    # Mount our custom Nginx config file into the container.
+    # This REPLACES the default nginx.conf that ships with
+    # the image.
+    #   ./nginx/nginx.conf  → path on YOUR machine (relative
+    #                         to this docker-compose.yml file)
+    #   /etc/nginx/nginx.conf → path INSIDE the container
+    #   :ro → read only
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+
+    # Nginx doesn't depend on any other service right now
+    # (it's just serving a static page), but we add a
+    # healthcheck anyway so we know it's alive.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    restart: unless-stopped
+
+# =============================================================
+# NAMED VOLUMES
+# =============================================================
+# Named volumes are declared here at the top level so Docker
+# knows to create and manage them. They live in Docker's own
+# storage area (not in your project folder) and persist even
+# when containers are deleted.
+#
+# To see all volumes:  docker volume ls
+# To delete one:       docker volume rm vibeapp_pgdata
+# To delete ALL:       docker volume prune
+volumes:
+  pgdata:       # PostgreSQL database files
+  redisdata:    # Redis persistence snapshots
+  kafkadata:    # Kafka message logs
