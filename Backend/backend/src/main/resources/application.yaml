@@ -129,9 +129,10 @@ spring:
     # A producer SENDS messages to Kafka topics.
     producer:
       # Serializers convert your Java objects into bytes for
-      # transmission. StringSerializer handles plain strings.
+      # transmission. StringSerializer handles the key (UUID string)
+      # and JsonSerializer handles the payload object.
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
     # --- CONSUMER settings ---
     # A consumer READS messages from Kafka topics.
@@ -151,7 +152,10 @@ spring:
 
       # Deserializers convert bytes back into Java objects.
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+
+      properties:
+        spring.json.trusted.packages: "com.vibeapp.backend.kafka.event"
 
 # =============================================================
 # SERVER CONFIGURATION
