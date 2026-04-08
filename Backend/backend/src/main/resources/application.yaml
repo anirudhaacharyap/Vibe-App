@@ -14,6 +14,14 @@
 # ----- SPRING CONFIGURATION -----
 spring:
 
+  # GraphQL IDE Configuration
+  # GraphiQL provides a built-in browser IDE to test queries and
+  # instantly explore the schema auto-completion.
+  graphql:
+    graphiql:
+      enabled: true
+      path: /graphiql
+
   # "application.name" gives your app an identity. It shows up
   # in logs, metrics, and service-discovery tools. Think of it
   # as your app's "display name".
@@ -206,3 +214,13 @@ app:
     # 86400000 ms = 24 hours.
     # After this, the client must log in again to get a new token.
     expiration-ms: 86400000
+
+# ====================================================================
+# gRPC Network Topology Connections
+# ====================================================================
+grpc:
+  client:
+    vibe-ml:
+      # Targets FastAPI locally if run via java -jar, or via docker if networking allows
+      address: 'static://localhost:50051'
+      negotiation-type: plaintext

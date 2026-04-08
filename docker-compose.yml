@@ -251,8 +251,8 @@ services:
 
       # --- KRaft Cluster ID ---
       # In KRaft mode, every node must share the same cluster ID.
-      # This can be any string — we use something descriptive.
-      CLUSTER_ID: "vibeapp-cluster-001"
+      # It must be a valid base64-encoded UUID.
+      CLUSTER_ID: "LelM2dIjQpeQ2kXyNlZtXQ"
 
       # How many log partitions each auto-created topic gets.
       # 1 is fine for local dev.

@@ -1,0 +1,64 @@
+# ==============================================================================
+# Vibe App GraphQL Schema
+# ==============================================================================
+# This file is the STRICT CONTRACT between the frontend and the backend.
+# The `!` symbol means the field is NON-NULL (it will always exist).
+# `ID` is a special string type in GraphQL that denotes a unique identifier.
+# `[Type]` represents an array (list) of that Type.
+# ==============================================================================
+
+# `Query` is the root entry point for all GET-like read operations.
+type Query {
+  # Given any target UUID, aggregates all profile data, music taste, and encounters!
+  fullProfile(userId: ID!): UserProfile
+  
+  # A convenience fetcher to grab our own metadata based on the provided JWT.
+  myProfile: UserProfile
+  
+  # Renders the main swipe deck view using our custom relevancy algorithm.
+  feed(lat: Float!, lng: Float!, limit: Int): [FeedCard]
+}
+
+# The mega-DTO that prevents "underfetching", collecting 4 data sources into 1. 
+type UserProfile {
+  id: ID!
+  name: String!
+  age: Int
+  bio: String
+  intent: String
+  musicProfile: MusicProfile
+  crossedPaths: [CrossedPath]
+  matchStatus: MatchStatus
+  distanceMeters: Float
+}
+
+type MusicProfile {
+  topArtists: [String]
+  compatibilityScore: Float
+  sharedArtists: [String]
+  spotifyLinked: Boolean
+}
+
+type CrossedPath {
+  encounterId: ID!
+  encounteredAt: String
+  locationHint: String
+}
+
+type MatchStatus {
+  isMatched: Boolean!
+  matchId: ID
+  matchedAt: String
+}
+
+# Mirrors our existing REST endpoint data, now natively accessible via GraphQL too!
+type FeedCard {
+  id: ID!
+  name: String!
+  age: Int
+  bio: String
+  intent: String
+  distanceMeters: Float!
+  musicScore: Float!
+  finalScore: Float!
+}

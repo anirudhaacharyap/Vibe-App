@@ -75,9 +75,10 @@ public class SecurityConfig {
                     "/error",   // Spring's error page — must be public so
                                 // server errors show as 500 (with details)
                                 // instead of being masked as 403 Forbidden.
-                    "/ws/**"    // WebSocket handshake endpoint.
+                    "/ws/**",   // WebSocket handshake endpoint.
                                 // Auth happens via STOMP interceptor, not
                                 // the HTTP security filter chain.
+                    "/graphiql/**" // Browser-based GraphQL IDE
                 ).permitAll()
 
                 // EVERYTHING ELSE requires a valid JWT
