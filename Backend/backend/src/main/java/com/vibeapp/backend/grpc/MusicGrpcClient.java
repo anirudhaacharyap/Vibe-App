@@ -10,6 +10,7 @@ import com.vibeapp.grpc.VectorizeRequest;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -57,5 +58,35 @@ public class MusicGrpcClient {
 
         ScoreResponse response = musicStub.score(request);
         return response.getSimilarityScore();
+    }
+
+    /**
+     * Scores one user's vector against N other users' vectors in a SINGLE gRPC call.
+     *
+     * WHY NOT N SEPARATE CALLS?
+     * For a feed of 20 users, one BatchScore call takes ~5ms.
+     * Twenty individual Score calls would take ~100ms (network overhead per call).
+     * This is a 20x speedup that matters for responsive mobile feeds.
+     */
+    public List<Float> batchScore(List<Float> baseVector, List<List<Float>> otherVectors) {
+        FloatVector.Builder baseBuilder = FloatVector.newBuilder();
+        for (float val : baseVector) baseBuilder.addValues(val);
+
+        BatchScoreRequest.Builder requestBuilder = BatchScoreRequest.newBuilder()
+                .setBaseVector(baseBuilder);
+
+        for (List<Float> otherVec : otherVectors) {
+            FloatVector.Builder otherBuilder = FloatVector.newBuilder();
+            for (float val : otherVec) otherBuilder.addValues(val);
+            requestBuilder.addComparisonVectors(otherBuilder);
+        }
+
+        BatchScoreResponse response = musicStub.batchScore(requestBuilder.build());
+
+        List<Float> scores = new ArrayList<>();
+        for (float s : response.getScoresList()) {
+            scores.add(s);
+        }
+        return scores;
     }
 }

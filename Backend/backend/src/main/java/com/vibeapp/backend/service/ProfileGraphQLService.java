@@ -15,6 +15,7 @@ import com.vibeapp.backend.repository.EncounterRepository;
 import com.vibeapp.backend.repository.MatchRepository;
 import com.vibeapp.backend.repository.MusicProfileRepository;
 import com.vibeapp.backend.repository.UserRepository;
+import com.vibeapp.backend.grpc.MusicGrpcClient;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -29,16 +30,19 @@ public class ProfileGraphQLService {
     private final EncounterRepository encounterRepository;
     private final MatchRepository matchRepository;
     private final MusicProfileRepository musicProfileRepository;
+    private final MusicGrpcClient musicGrpcClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public ProfileGraphQLService(UserRepository userRepository,
                                  EncounterRepository encounterRepository,
                                  MatchRepository matchRepository,
-                                 MusicProfileRepository musicProfileRepository) {
+                                 MusicProfileRepository musicProfileRepository,
+                                 MusicGrpcClient musicGrpcClient) {
         this.userRepository = userRepository;
         this.encounterRepository = encounterRepository;
         this.matchRepository = matchRepository;
         this.musicProfileRepository = musicProfileRepository;
+        this.musicGrpcClient = musicGrpcClient;
     }
 
     /**
@@ -65,20 +69,56 @@ public class ProfileGraphQLService {
         if (musicEntity != null) {
             MusicProfileDto musicDto = new MusicProfileDto();
             musicDto.setSpotifyLinked(musicEntity.getSpotifyId() != null);
-            musicDto.setCompatibilityScore(0.5); // Placeholder for ML integration!
-            musicDto.setSharedArtists(new ArrayList<>());
             
-            // Unmarshal JSONB using Jackson
+            // Parse target user's artists 
+            List<String> targetArtists = new ArrayList<>();
             if (musicEntity.getTopArtistsJson() != null) {
                 try {
-                    List<String> artists = objectMapper.readValue(
+                    targetArtists = objectMapper.readValue(
                         musicEntity.getTopArtistsJson(), new TypeReference<>() {}
                     );
-                    musicDto.setTopArtists(artists);
                 } catch (JsonProcessingException e) {
-                    musicDto.setTopArtists(new ArrayList<>()); // Silent fallback
+                    // Silent fallback
                 }
             }
+            musicDto.setTopArtists(targetArtists);
+
+            // Compute real compatibility score via gRPC
+            double compatibility = 0.0;
+            List<String> sharedArtists = new ArrayList<>();
+            try {
+                MusicProfile requesterMusic = musicProfileRepository.findByUserId(requesterId).orElse(null);
+                if (requesterMusic != null && requesterMusic.getMusicVectorJson() != null
+                        && musicEntity.getMusicVectorJson() != null) {
+                    // Parse both vectors
+                    List<Double> vecADoubles = objectMapper.readValue(
+                        requesterMusic.getMusicVectorJson(), new TypeReference<>() {});
+                    List<Double> vecBDoubles = objectMapper.readValue(
+                        musicEntity.getMusicVectorJson(), new TypeReference<>() {});
+
+                    float[] vecA = new float[vecADoubles.size()];
+                    float[] vecB = new float[vecBDoubles.size()];
+                    for (int i = 0; i < vecADoubles.size(); i++) vecA[i] = vecADoubles.get(i).floatValue();
+                    for (int i = 0; i < vecBDoubles.size(); i++) vecB[i] = vecBDoubles.get(i).floatValue();
+
+                    compatibility = musicGrpcClient.score(vecA, vecB);
+
+                    // Compute shared artists
+                    List<String> requesterArtists = new ArrayList<>();
+                    if (requesterMusic.getTopArtistsJson() != null) {
+                        requesterArtists = objectMapper.readValue(
+                            requesterMusic.getTopArtistsJson(), new TypeReference<>() {});
+                    }
+                    List<String> finalTargetArtists = targetArtists;
+                    sharedArtists = requesterArtists.stream()
+                        .filter(finalTargetArtists::contains)
+                        .collect(Collectors.toList());
+                }
+            } catch (Exception e) {
+                // Fallback to 0 compatibility
+            }
+            musicDto.setCompatibilityScore(compatibility);
+            musicDto.setSharedArtists(sharedArtists);
             dto.setMusicProfile(musicDto);
         } else {
             dto.setMusicProfile(null);

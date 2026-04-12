@@ -214,6 +214,7 @@ app:
     # 86400000 ms = 24 hours.
     # After this, the client must log in again to get a new token.
     expiration-ms: 86400000
+  dev-mode: true  # Set to false in production — gates /api/dev/* endpoints
 
 # ====================================================================
 # gRPC Network Topology Connections
@@ -224,3 +225,18 @@ grpc:
       # Targets FastAPI locally if run via java -jar, or via docker if networking allows
       address: 'static://localhost:50051'
       negotiation-type: plaintext
+
+# ====================================================================
+# Spotify OAuth Configuration
+# ====================================================================
+# NEVER hardcode secrets here. Set these as environment variables:
+#   Windows CMD:   set SPOTIFY_CLIENT_ID=abc123
+#   PowerShell:    $env:SPOTIFY_CLIENT_ID="abc123"
+#   IntelliJ:      Run > Edit Configurations > Environment Variables
+spotify:
+  client-id: ${SPOTIFY_CLIENT_ID}
+  client-secret: ${SPOTIFY_CLIENT_SECRET}
+  redirect-uri: http://127.0.0.1:8090/api/music/callback
+  auth-url: https://accounts.spotify.com/authorize
+  token-url: https://accounts.spotify.com/api/token
+  top-artists-url: https://api.spotify.com/v1/me/top/artists

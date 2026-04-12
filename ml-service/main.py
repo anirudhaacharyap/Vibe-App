@@ -53,5 +53,10 @@ def start_grpc_server():
 
 if __name__ == "__main__":
     grpc_server = start_grpc_server()
+
+    # Start Kafka consumer in background thread
+    from kafka.music_consumer import start_music_consumer
+    start_music_consumer()
+
     logger.info("FastAPI HTTP server starting on port 8001")
     uvicorn.run(app, host="0.0.0.0", port=8001)

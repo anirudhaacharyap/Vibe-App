@@ -39,22 +39,19 @@ public class FeedCardDto {
     private double distanceMeters;
     private double musicScore;
     private double finalScore;
+    private boolean inSameEvent;
 
     /**
      * Static factory method — creates a FeedCardDto from a User
-     * entity and a pre-computed distance.
+     * entity, a pre-computed distance, and a real music score.
      *
      * WHY A FACTORY METHOD INSTEAD OF A CONSTRUCTOR?
      * It keeps the scoring logic in one place. Every caller
      * that creates a FeedCardDto gets consistent scoring.
      */
-    public static FeedCardDto from(User user, double distanceMeters) {
+    public static FeedCardDto from(User user, double distanceMeters, double musicScore) {
         // Proximity score: decays from 1.0 at 0m to ~0.06 at 15km
         double proximityScore = 1.0 / (1.0 + distanceMeters / 1000.0);
-
-        // Placeholder — will be replaced with real Spotify embedding
-        // cosine similarity in Phase 2
-        double musicScore = 0.5;
 
         // Weighted average: proximity (40%) + music taste (60%)
         // Music taste matters more than distance for social discovery
@@ -136,5 +133,13 @@ public class FeedCardDto {
 
     public void setFinalScore(double finalScore) {
         this.finalScore = finalScore;
+    }
+
+    public boolean isInSameEvent() {
+        return inSameEvent;
+    }
+
+    public void setInSameEvent(boolean inSameEvent) {
+        this.inSameEvent = inSameEvent;
     }
 }

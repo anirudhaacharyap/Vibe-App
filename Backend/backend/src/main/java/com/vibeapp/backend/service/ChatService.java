@@ -40,15 +40,18 @@ public class ChatService {
     private final MatchRepository matchRepository;
     private final UserRepository userRepository;
     private final SimpMessagingTemplate messagingTemplate;
+    private final NotificationService notificationService;
 
     public ChatService(MessageRepository messageRepository,
                        MatchRepository matchRepository,
                        UserRepository userRepository,
-                       SimpMessagingTemplate messagingTemplate) {
+                       SimpMessagingTemplate messagingTemplate,
+                       NotificationService notificationService) {
         this.messageRepository = messageRepository;
         this.matchRepository = matchRepository;
         this.userRepository = userRepository;
         this.messagingTemplate = messagingTemplate;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -105,6 +108,19 @@ public class ChatService {
         messagingTemplate.convertAndSend(
             "/topic/chat/" + matchId, chatMessage
         );
+
+        // 7. Send offline push notification to the OTHER user
+        //    In production, only send if recipient is offline.
+        //    For now, send always — Flutter handles duplicates.
+        UUID recipientId = match.getUserAId().equals(senderId)
+                ? match.getUserBId()
+                : match.getUserAId();
+        notificationService.sendNotification(
+                recipientId,
+                NotificationPayloads.newMessageTitle(sender.getName()),
+                NotificationPayloads.newMessageBody(content),
+                NotificationPayloads.newMessageData(
+                        matchId.toString(), sender.getName()));
 
         return chatMessage;
     }

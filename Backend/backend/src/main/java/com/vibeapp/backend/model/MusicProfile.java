@@ -7,6 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -29,6 +32,7 @@ public class MusicProfile {
     private UUID userId;
 
     // We store arrays directly using PostGIS/PostgreSQL native JSONB format.
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "top_artists_json", columnDefinition = "jsonb")
     private String topArtistsJson;
 
@@ -40,6 +44,12 @@ public class MusicProfile {
 
     @Column(name = "last_synced")
     private LocalDateTime lastSynced;
+
+    // Stores the 100-dimensional music taste vector as a JSON array string.
+    // e.g. "[0.12, 0.0, 0.45, ...]"
+    // This will be replaced with pgvector native type in a future enhancement.
+    @Column(name = "music_vector_json", columnDefinition = "text")
+    private String musicVectorJson;
 
     // --- Getters and Setters ---
 
@@ -89,5 +99,13 @@ public class MusicProfile {
 
     public void setLastSynced(LocalDateTime lastSynced) {
         this.lastSynced = lastSynced;
+    }
+
+    public String getMusicVectorJson() {
+        return musicVectorJson;
+    }
+
+    public void setMusicVectorJson(String musicVectorJson) {
+        this.musicVectorJson = musicVectorJson;
     }
 }

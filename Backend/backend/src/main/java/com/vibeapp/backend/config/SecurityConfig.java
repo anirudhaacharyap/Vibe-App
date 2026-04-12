@@ -78,7 +78,9 @@ public class SecurityConfig {
                     "/ws/**",   // WebSocket handshake endpoint.
                                 // Auth happens via STOMP interceptor, not
                                 // the HTTP security filter chain.
-                    "/graphiql/**" // Browser-based GraphQL IDE
+                    "/graphiql/**", // Browser-based GraphQL IDE
+                    "/api/music/callback" // Spotify OAuth callback — called by
+                                         // Spotify's redirect, no JWT involved.
                 ).permitAll()
 
                 // EVERYTHING ELSE requires a valid JWT

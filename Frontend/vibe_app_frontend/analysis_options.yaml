@@ -1,0 +1,8 @@
+# Analysis options for Vibe App
+analyzer:
+  errors:
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    avoid_print: false

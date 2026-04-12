@@ -25,10 +25,14 @@ public class RevealJobConsumer {
 
     private final RedissonClient redissonClient;
     private final EncounterRepository encounterRepository;
+    private final NotificationService notificationService;
 
-    public RevealJobConsumer(RedissonClient redissonClient, EncounterRepository encounterRepository) {
+    public RevealJobConsumer(RedissonClient redissonClient,
+                             EncounterRepository encounterRepository,
+                             NotificationService notificationService) {
         this.redissonClient = redissonClient;
         this.encounterRepository = encounterRepository;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -73,6 +77,21 @@ public class RevealJobConsumer {
         logger.info("Revealed encounter {} between {} and {}", 
                 encounterId, encounter.getUserAId(), encounter.getUserBId());
 
-        logger.info("Would notify users via FCM here — FCM setup coming in a later step");
+        // 🔔 Notify both users that their encounter has been revealed
+        notificationService.sendNotification(
+                encounter.getUserAId(),
+                NotificationPayloads.encounterRevealTitle(),
+                NotificationPayloads.encounterRevealBody(),
+                NotificationPayloads.encounterRevealData(
+                        encounter.getId().toString(),
+                        encounter.getUserBId().toString()));
+
+        notificationService.sendNotification(
+                encounter.getUserBId(),
+                NotificationPayloads.encounterRevealTitle(),
+                NotificationPayloads.encounterRevealBody(),
+                NotificationPayloads.encounterRevealData(
+                        encounter.getId().toString(),
+                        encounter.getUserAId().toString()));
     }
 }

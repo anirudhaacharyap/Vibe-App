@@ -59,6 +59,13 @@ dependencies {
     implementation 'io.grpc:grpc-stub:1.62.2'
     implementation 'io.grpc:grpc-protobuf:1.62.2'
     implementation 'javax.annotation:javax.annotation-api:1.3.2' // Required because Protoc generates @javax.annotation.Generated
+
+    // Firebase Admin SDK — server-side library for sending FCM push notifications
+    // Uses the FCM HTTP v1 API with OAuth2 (not the deprecated Legacy API)
+    // Exclude gRPC modules to prevent version conflicts with our existing gRPC 1.62.2
+    implementation('com.google.firebase:firebase-admin:9.3.0') {
+        exclude group: 'io.grpc'
+    }
 }
 
 tasks.named('test') {

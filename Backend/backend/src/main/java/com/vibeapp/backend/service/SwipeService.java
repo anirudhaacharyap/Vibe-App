@@ -3,6 +3,7 @@ package com.vibeapp.backend.service;
 import com.vibeapp.backend.dto.SwipeResponse;
 import com.vibeapp.backend.model.Match;
 import com.vibeapp.backend.model.Swipe;
+import com.vibeapp.backend.model.User;
 import com.vibeapp.backend.repository.MatchRepository;
 import com.vibeapp.backend.repository.SwipeRepository;
 import com.vibeapp.backend.repository.UserRepository;
@@ -42,13 +43,16 @@ public class SwipeService {
     private final SwipeRepository swipeRepository;
     private final MatchRepository matchRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public SwipeService(SwipeRepository swipeRepository,
                         MatchRepository matchRepository,
-                        UserRepository userRepository) {
+                        UserRepository userRepository,
+                        NotificationService notificationService) {
         this.swipeRepository = swipeRepository;
         this.matchRepository = matchRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -114,6 +118,25 @@ public class SwipeService {
                 match.setUserAId(swiperId);
                 match.setUserBId(swipedId);
                 Match savedMatch = matchRepository.save(match);
+
+                // 🔔 Notify BOTH users of the match via FCM
+                String otherUserName = userRepository.findById(swipedId)
+                        .map(User::getName).orElse("Someone");
+                notificationService.sendNotification(
+                        swiperId,
+                        NotificationPayloads.matchTitle(),
+                        NotificationPayloads.matchBody(otherUserName),
+                        NotificationPayloads.matchData(
+                                savedMatch.getId().toString(), otherUserName));
+
+                String swiperName = userRepository.findById(swiperId)
+                        .map(User::getName).orElse("Someone");
+                notificationService.sendNotification(
+                        swipedId,
+                        NotificationPayloads.matchTitle(),
+                        NotificationPayloads.matchBody(swiperName),
+                        NotificationPayloads.matchData(
+                                savedMatch.getId().toString(), swiperName));
 
                 return new SwipeResponse(true, savedMatch.getId(), "It's a match!");
             }

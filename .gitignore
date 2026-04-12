@@ -1,0 +1,36 @@
+# ========================================
+# Vibe App — .gitignore
+# ========================================
+
+# ----- IDE Files -----
+.idea/
+*.iml
+.vscode/
+
+# ----- Java / Gradle Build -----
+build/
+.gradle/
+out/
+*.class
+*.jar
+
+# ----- Temporary debug files -----
+*.txt
+!README.md
+
+# ----- OS Files -----
+.DS_Store
+Thumbs.db
+
+# ----- Python -----
+__pycache__/
+*.pyc
+.env
+venv/
+
+# ----- Docker -----
+# Don't ignore docker-compose.yml or Dockerfiles
+
+# ----- Firebase -----
+# Service account key — contains private keys, NEVER commit
+firebase-service-account.json

@@ -17,7 +17,8 @@ import org.springframework.context.annotation.Configuration;
  * For our feature, we are using Redisson's RDelayedQueue.
  * It allows us to schedule an ID like "encounter-123" to appear in a queue
  * exactly 4 hours from now, completely replacing the need for a separate
- * job scheduler (like Quartz or Postgres cron tables) while surviving server reboots.
+ * job scheduler (like Quartz or Postgres cron tables) while surviving server
+ * reboots.
  */
 @Configuration
 public class RedissonConfig {
