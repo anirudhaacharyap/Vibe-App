@@ -1,0 +1,63 @@
+# =============================================================
+# Loki Configuration — Log Aggregation Engine
+# =============================================================
+#
+# WHAT IS LOKI?
+# Loki is like "Prometheus, but for logs." Instead of storing
+# metric numbers, it stores log lines indexed by labels
+# (service, container, level). You query logs in Grafana
+# using LogQL — similar to PromQL but for text.
+#
+# WHY LOKI OVER ELASTICSEARCH?
+# - 10x less memory usage (it doesn't full-text index everything)
+# - Same label system as Prometheus (consistent mental model)
+# - Native Grafana integration (no separate Kibana needed)
+# - Perfect for a college project that runs on one machine
+#
+# STORAGE:
+# Loki stores data in two parts:
+#   1. INDEX — which log streams exist and their label sets
+#      (stored in BoltDB files, a lightweight embedded database)
+#   2. CHUNKS — the actual log content, compressed
+#      (stored as files on the filesystem)
+# =============================================================
+
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+
+ingester:
+  lifecycler:
+    ring:
+      kvstore:
+        store: inmemory
+      replication_factor: 1
+  chunk_idle_period: 5m
+  chunk_retain_period: 30s
+  wal:
+    dir: /loki/wal
+
+schema_config:
+  configs:
+    - from: 2024-01-01
+      store: boltdb-shipper
+      object_store: filesystem
+      schema: v11
+      index:
+        prefix: index_
+        period: 24h
+
+storage_config:
+  boltdb_shipper:
+    active_index_directory: /loki/index
+    cache_location: /loki/cache
+  filesystem:
+    directory: /loki/chunks
+
+limits_config:
+  retention_period: 720h    # 30 days
+
+compactor:
+  working_directory: /loki/compactor
+  compaction_interval: 5m

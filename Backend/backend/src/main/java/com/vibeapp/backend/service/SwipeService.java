@@ -1,6 +1,7 @@
 package com.vibeapp.backend.service;
 
 import com.vibeapp.backend.dto.SwipeResponse;
+import com.vibeapp.backend.metrics.VibeMetrics;
 import com.vibeapp.backend.model.Match;
 import com.vibeapp.backend.model.Swipe;
 import com.vibeapp.backend.model.User;
@@ -44,15 +45,18 @@ public class SwipeService {
     private final MatchRepository matchRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final VibeMetrics vibeMetrics;
 
     public SwipeService(SwipeRepository swipeRepository,
                         MatchRepository matchRepository,
                         UserRepository userRepository,
-                        NotificationService notificationService) {
+                        NotificationService notificationService,
+                        VibeMetrics vibeMetrics) {
         this.swipeRepository = swipeRepository;
         this.matchRepository = matchRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
+        this.vibeMetrics = vibeMetrics;
     }
 
     /**
@@ -89,8 +93,12 @@ public class SwipeService {
 
         // 5. If it's a "pass", we're done — no match detection needed
         if ("pass".equals(direction)) {
+            vibeMetrics.recordSwipePass();
             return new SwipeResponse(false, null, "Swipe recorded");
         }
+
+        // 6. It's a "like"
+        vibeMetrics.recordSwipeLike();
 
         // 6. It's a "like" — check if the other user already liked us back
         //
@@ -118,6 +126,7 @@ public class SwipeService {
                 match.setUserAId(swiperId);
                 match.setUserBId(swipedId);
                 Match savedMatch = matchRepository.save(match);
+                vibeMetrics.recordMatch();
 
                 // 🔔 Notify BOTH users of the match via FCM
                 String otherUserName = userRepository.findById(swipedId)

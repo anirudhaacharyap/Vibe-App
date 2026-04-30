@@ -1,0 +1,31 @@
+# =============================================================
+# Grafana Datasource Provisioning
+# =============================================================
+#
+# WHAT IS PROVISIONING?
+# Instead of manually adding datasources through Grafana's UI
+# every time you recreate the container, provisioning lets you
+# define them in YAML. Grafana reads this file on startup and
+# automatically configures the datasources.
+#
+# This means: docker compose up → Grafana is INSTANTLY ready
+# with Prometheus and Loki connected. No manual setup needed.
+# =============================================================
+
+apiVersion: 1
+
+datasources:
+  # Prometheus — for metric queries (counters, gauges, histograms)
+  - name: Prometheus
+    type: prometheus
+    access: proxy          # Grafana server makes the request (not the browser)
+    url: http://prometheus:9090   # Docker DNS name of the Prometheus container
+    isDefault: true        # Default datasource for new panels
+    editable: true
+
+  # Loki — for log queries (LogQL)
+  - name: Loki
+    type: loki
+    access: proxy
+    url: http://loki:3100  # Docker DNS name of the Loki container
+    editable: true

@@ -197,6 +197,38 @@ logging:
     org.apache.kafka: INFO
 
 # =============================================================
+# ACTUATOR + PROMETHEUS METRICS
+# =============================================================
+# Spring Boot Actuator exposes operational endpoints.
+# Micrometer translates all metrics into Prometheus format
+# at /actuator/prometheus — Prometheus scrapes this every 15s.
+management:
+  endpoints:
+    web:
+      exposure:
+        # Only expose endpoints we actually need:
+        #   health     — for Docker healthchecks and load balancers
+        #   prometheus — the metrics endpoint Prometheus scrapes
+        #   info       — build version and git commit
+        #   metrics    — browseable list of all metric names
+        include: health,prometheus,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always   # Show DB/Redis/Kafka health status
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      # These tags are added to EVERY metric automatically.
+      # In Grafana you can filter by {application="vibe-app"}
+      application: vibe-app
+      environment: ${SPRING_PROFILES_ACTIVE:dev}
+
+# =============================================================
 # JWT CONFIGURATION
 # =============================================================
 # Custom properties for our JwtUtil component.

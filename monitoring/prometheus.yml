@@ -1,0 +1,77 @@
+# =============================================================
+# Prometheus Scrape Configuration
+# =============================================================
+#
+# HOW PROMETHEUS WORKS:
+# Prometheus is a "pull" system — it periodically visits each
+# target's /metrics endpoint and stores the metric values as
+# time-series data. This is called "scraping".
+#
+# scrape_interval: How often Prometheus polls each target.
+#   15s is a good balance between freshness and resource use.
+#   Shorter intervals = more data points = more storage.
+#
+# Each scrape_config defines one "job" (a group of targets).
+# Prometheus adds a "job" label to every metric so you can
+# filter by service in Grafana.
+# =============================================================
+
+global:
+  scrape_interval: 15s       # Poll every 15 seconds
+  evaluation_interval: 15s   # Evaluate alert rules every 15 seconds
+
+# Load alert rules from this file
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+
+  # ---------------------------------------------------------
+  # 1. Spring Boot Backend
+  # ---------------------------------------------------------
+  # Spring Boot Actuator exposes metrics at /actuator/prometheus
+  # in Prometheus exposition format. Micrometer translates all
+  # JVM, HTTP, Kafka, HikariCP metrics into this format.
+  #
+  # "host.docker.internal" is a special Docker DNS name that
+  # resolves to the host machine's IP. We use this because
+  # Spring Boot runs on the host (not in Docker).
+  - job_name: 'spring-boot'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8090']
+        labels:
+          service: 'vibe-backend'
+
+  # ---------------------------------------------------------
+  # 2. FastAPI ML Service — HTTP metrics
+  # ---------------------------------------------------------
+  # starlette-prometheus middleware auto-tracks HTTP request
+  # count, duration, and status codes at /metrics.
+  - job_name: 'fastapi-http'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:8001']
+        labels:
+          service: 'vibe-ml-http'
+
+  # ---------------------------------------------------------
+  # 3. FastAPI ML Service — gRPC + custom metrics
+  # ---------------------------------------------------------
+  # prometheus_client.start_http_server(8002) exposes custom
+  # gRPC call counters and duration histograms on a separate
+  # port so they don't interfere with FastAPI's HTTP server.
+  - job_name: 'fastapi-grpc'
+    static_configs:
+      - targets: ['host.docker.internal:8002']
+        labels:
+          service: 'vibe-ml-grpc'
+
+  # ---------------------------------------------------------
+  # 4. Prometheus Self-Monitoring
+  # ---------------------------------------------------------
+  # Prometheus scrapes itself to track its own health:
+  # scrape duration, storage size, target status, etc.
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

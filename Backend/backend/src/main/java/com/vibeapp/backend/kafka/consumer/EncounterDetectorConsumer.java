@@ -1,6 +1,7 @@
 package com.vibeapp.backend.kafka.consumer;
 
 import com.vibeapp.backend.kafka.event.GpsPingEvent;
+import com.vibeapp.backend.metrics.VibeMetrics;
 import com.vibeapp.backend.model.Encounter;
 import com.vibeapp.backend.repository.EncounterRepository;
 import com.vibeapp.backend.service.RevealJobScheduler;
@@ -28,13 +29,16 @@ public class EncounterDetectorConsumer {
     private final EncounterRepository encounterRepository;
     private final RevealJobScheduler revealJobScheduler;
     private final StringRedisTemplate redisTemplate;
+    private final VibeMetrics vibeMetrics;
 
     public EncounterDetectorConsumer(EncounterRepository encounterRepository,
                                      RevealJobScheduler revealJobScheduler,
-                                     StringRedisTemplate redisTemplate) {
+                                     StringRedisTemplate redisTemplate,
+                                     VibeMetrics vibeMetrics) {
         this.encounterRepository = encounterRepository;
         this.revealJobScheduler = revealJobScheduler;
         this.redisTemplate = redisTemplate;
+        this.vibeMetrics = vibeMetrics;
     }
 
     /**
@@ -71,6 +75,7 @@ public class EncounterDetectorConsumer {
             // for simplicity we'll just omit setting the approx geometry in the object layer for now
             
             enc = encounterRepository.save(enc);
+            vibeMetrics.recordEncounterCreated();
 
             // 5. Store deduction cache in Redis for 24 hours
             redisTemplate.opsForValue().set(deduplicationKey, "1", Duration.ofHours(24));

@@ -2,6 +2,7 @@ package com.vibeapp.backend.service;
 
 import com.vibeapp.backend.dto.EventMemberDto;
 import com.vibeapp.backend.dto.EventRoomDto;
+import com.vibeapp.backend.metrics.VibeMetrics;
 import com.vibeapp.backend.model.EventRoom;
 import com.vibeapp.backend.model.EventRoomMember;
 import com.vibeapp.backend.model.User;
@@ -36,17 +37,20 @@ public class EventService {
     private final UserRepository userRepository;
     private final MatchRepository matchRepository;
     private final NotificationService notificationService;
+    private final VibeMetrics vibeMetrics;
 
     public EventService(EventRoomRepository eventRoomRepository,
                         EventRoomMemberRepository memberRepository,
                         UserRepository userRepository,
                         MatchRepository matchRepository,
-                        NotificationService notificationService) {
+                        NotificationService notificationService,
+                        VibeMetrics vibeMetrics) {
         this.eventRoomRepository = eventRoomRepository;
         this.memberRepository = memberRepository;
         this.userRepository = userRepository;
         this.matchRepository = matchRepository;
         this.notificationService = notificationService;
+        this.vibeMetrics = vibeMetrics;
     }
 
     /**
@@ -77,6 +81,7 @@ public class EventService {
             newRoom.setCenter(center);
             newRoom.setUserCount(userCount);
             room = eventRoomRepository.save(newRoom);
+            vibeMetrics.recordEventRoomCreated();
             logger.info("Created new event room {} at {},{} with {} users",
                     room.getId(), centerLat, centerLng, userCount);
         }

@@ -7,11 +7,22 @@ import uvicorn
 from generated import vibe_services_pb2_grpc
 from servicers.music_servicer import MusicServicer
 from servicers.event_servicer import EventServicer
+from starlette_prometheus import metrics, PrometheusMiddleware
+from prometheus_client import start_http_server
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Vibe ML Service")
+
+# ─── Prometheus HTTP Middleware ────────────────────────────────
+# This automatically tracks:
+#   - HTTP request count per endpoint
+#   - HTTP request duration per endpoint
+#   - HTTP response status codes
+# Exposed at GET /metrics in Prometheus exposition format.
+app.add_middleware(PrometheusMiddleware)
+app.add_route("/metrics", metrics)
 
 @app.get("/health")
 def health():
@@ -52,6 +63,12 @@ def start_grpc_server():
     return server
 
 if __name__ == "__main__":
+    # Start Prometheus metrics HTTP server on port 8002
+    # This exposes gRPC + custom metrics separately from FastAPI.
+    # Prometheus scrapes this port for ML-specific metrics.
+    start_http_server(8002)
+    logger.info("Prometheus metrics server started on port 8002")
+
     grpc_server = start_grpc_server()
 
     # Start Kafka consumer in background thread

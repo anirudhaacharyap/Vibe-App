@@ -318,6 +318,151 @@ services:
 
     restart: unless-stopped
 
+  # ===========================================================
+  # 5. PROMETHEUS — Metrics Collection Engine
+  # ===========================================================
+  # Prometheus is a "pull-based" monitoring system. Every 15
+  # seconds it visits each target's /metrics endpoint and stores
+  # the values as time-series data. You query these time-series
+  # in Grafana using PromQL (Prometheus Query Language).
+  #
+  # Think of Prometheus as a "data collector" that builds a
+  # historical record of everything happening in your app:
+  # request counts, response times, JVM memory, Kafka lag, etc.
+  prometheus:
+    image: prom/prometheus:v2.51.0
+
+    container_name: vibeapp-prometheus
+
+    ports:
+      # 9090 is Prometheus's web UI and API port.
+      # Visit http://localhost:9090 to explore metrics.
+      - "9090:9090"
+
+    volumes:
+      # Mount our scrape config (which targets to poll)
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # Mount alert rules
+      - ./monitoring/prometheus-alerts.yml:/etc/prometheus/alerts.yml:ro
+      # Named volume for time-series data persistence
+      - prometheus_data:/prometheus
+
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=30d'   # Keep 30 days of data
+      - '--web.enable-lifecycle'               # Allow hot-reload of config
+
+    # On Windows/Mac, host.docker.internal resolves to the host.
+    # On Linux, you need extra_hosts to add this DNS entry.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    restart: unless-stopped
+
+  # ===========================================================
+  # 6. GRAFANA — Visualization Dashboard
+  # ===========================================================
+  # Grafana is the "window" into your metrics and logs. It
+  # connects to Prometheus (for metrics) and Loki (for logs)
+  # and renders beautiful, interactive dashboards.
+  #
+  # Our Vibe App dashboard is auto-provisioned — no manual
+  # setup needed. Just open http://localhost:3000 and it's ready.
+  grafana:
+    image: grafana/grafana:10.4.0
+
+    container_name: vibeapp-grafana
+
+    ports:
+      # 3000 is Grafana's default web UI port.
+      # Login: admin / vibeadmin
+      - "3000:3000"
+
+    environment:
+      # Default admin password — CHANGE THIS before deploying
+      # to the college server! Anyone who knows this can see
+      # all your metrics and logs.
+      GF_SECURITY_ADMIN_PASSWORD: vibeadmin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+
+    volumes:
+      # Named volume for Grafana's internal database (dashboards,
+      # user settings, alert state, etc.)
+      - grafana_data:/var/lib/grafana
+      # Auto-provision datasources and dashboards from files.
+      # Grafana reads these on startup — no manual UI setup.
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+
+    depends_on:
+      - prometheus
+      - loki
+
+    restart: unless-stopped
+
+  # ===========================================================
+  # 7. LOKI — Log Aggregation Engine
+  # ===========================================================
+  # Loki is "Prometheus, but for logs." Instead of indexing
+  # the full text of every log line (like Elasticsearch), Loki
+  # only indexes the LABELS (service name, container, level).
+  # This makes it 10x lighter on memory — perfect for a
+  # college project running on one machine.
+  #
+  # You query logs in Grafana using LogQL:
+  #   {container="vibeapp-backend"} |= "ERROR"
+  loki:
+    image: grafana/loki:2.9.5
+
+    container_name: vibeapp-loki
+
+    ports:
+      - "3100:3100"
+
+    volumes:
+      - ./monitoring/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+
+    command:
+      - -config.file=/etc/loki/local-config.yaml
+
+    # Loki needs higher file descriptor limits to handle
+    # multiple log streams without "too many open files" errors.
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+    restart: unless-stopped
+
+  # ===========================================================
+  # 8. PROMTAIL — Log Shipper
+  # ===========================================================
+  # Promtail is Loki's log collection agent. It:
+  #   1. Connects to the Docker socket to discover containers
+  #   2. Tails each container's stdout/stderr logs
+  #   3. Attaches labels (container name, log stream)
+  #   4. Pushes log entries to Loki via HTTP
+  #
+  # When you add a new service to docker-compose, Promtail
+  # automatically discovers it — no config changes needed.
+  promtail:
+    image: grafana/promtail:2.9.5
+
+    container_name: vibeapp-promtail
+
+    volumes:
+      - ./monitoring/promtail-config.yml:/etc/promtail/config.yml:ro
+      # Mount Docker socket so Promtail can discover containers
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+    command:
+      - -config.file=/etc/promtail/config.yml
+
+    depends_on:
+      - loki
+
+    restart: unless-stopped
+
 # =============================================================
 # NAMED VOLUMES
 # =============================================================
@@ -330,6 +475,10 @@ services:
 # To delete one:       docker volume rm vibeapp_pgdata
 # To delete ALL:       docker volume prune
 volumes:
-  pgdata:       # PostgreSQL database files
-  redisdata:    # Redis persistence snapshots
-  kafkadata:    # Kafka message logs
+  pgdata:           # PostgreSQL database files
+  redisdata:        # Redis persistence snapshots
+  kafkadata:        # Kafka message logs
+  prometheus_data:  # Prometheus time-series data (30 days)
+  grafana_data:     # Grafana dashboards, users, alert state
+  loki_data:        # Loki log index + chunks
+

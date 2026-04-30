@@ -1,0 +1,62 @@
+# =============================================================
+# Promtail Configuration — Log Shipper
+# =============================================================
+#
+# WHAT IS PROMTAIL?
+# Promtail is Loki's log collector agent. It:
+#   1. Discovers log sources (files, Docker containers, etc.)
+#   2. Tails new log lines as they appear
+#   3. Attaches labels (service name, container, level)
+#   4. Pushes log entries to Loki via HTTP
+#
+# DOCKER SERVICE DISCOVERY:
+# Instead of manually listing log file paths, Promtail can
+# connect to the Docker socket and automatically find ALL
+# running containers. For each container, it reads the
+# container's stdout/stderr logs and labels them with the
+# container name. This means new services are automatically
+# picked up — no config changes needed.
+#
+# PIPELINE STAGES:
+# After reading a log line, Promtail can transform it:
+#   - regex: extract fields from the log line
+#   - labels: promote extracted fields to Loki labels
+#   - timestamp: parse the timestamp from the log line
+# Labels become searchable in Grafana without full-text search.
+# =============================================================
+
+server:
+  http_listen_port: 9080
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+
+  # ---------------------------------------------------------
+  # Docker Container Log Discovery
+  # ---------------------------------------------------------
+  # Promtail connects to the Docker socket and watches for
+  # container start/stop events. For each running container,
+  # it tails the container's log output.
+  - job_name: docker-containers
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+    relabel_configs:
+      # Use the container name as the "container" label
+      - source_labels: ['__meta_docker_container_name']
+        regex: '/(.*)'
+        target_label: 'container'
+      # Use the container's image name as the "image" label
+      - source_labels: ['__meta_docker_container_log_stream']
+        target_label: 'stream'
+    pipeline_stages:
+      # Try to extract log level from common log patterns
+      - regex:
+          expression: '(?i)(?P<level>DEBUG|INFO|WARN|ERROR|FATAL|TRACE)'
+      - labels:
+          level:

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vibeapp.backend.dto.FeedCardDto;
 import com.vibeapp.backend.grpc.MusicGrpcClient;
+import com.vibeapp.backend.metrics.VibeMetrics;
 import com.vibeapp.backend.model.MusicProfile;
 import com.vibeapp.backend.model.User;
 import com.vibeapp.backend.model.EventRoomMember;
@@ -42,15 +43,18 @@ public class FeedService {
     private final MusicProfileRepository musicProfileRepository;
     private final MusicGrpcClient musicGrpcClient;
     private final EventRoomMemberRepository eventRoomMemberRepository;
+    private final VibeMetrics vibeMetrics;
 
     public FeedService(UserRepository userRepository,
                        MusicProfileRepository musicProfileRepository,
                        MusicGrpcClient musicGrpcClient,
-                       EventRoomMemberRepository eventRoomMemberRepository) {
+                       EventRoomMemberRepository eventRoomMemberRepository,
+                       VibeMetrics vibeMetrics) {
         this.userRepository = userRepository;
         this.musicProfileRepository = musicProfileRepository;
         this.musicGrpcClient = musicGrpcClient;
         this.eventRoomMemberRepository = eventRoomMemberRepository;
+        this.vibeMetrics = vibeMetrics;
     }
 
     /**
@@ -61,10 +65,14 @@ public class FeedService {
                                      double lng,
                                      int limit) {
 
+        long feedStart = System.currentTimeMillis();
+
         // Step 1: Run the PostGIS spatial query
+        long queryStart = System.currentTimeMillis();
         List<Object[]> rows = userRepository.findUsersWithinDistance(
             lat, lng, DEFAULT_RADIUS_METERS, currentUserId
         );
+        vibeMetrics.recordPostGisQuery(System.currentTimeMillis() - queryStart);
 
         if (rows.isEmpty()) {
             return new ArrayList<>();
@@ -145,8 +153,10 @@ public class FeedService {
         feedCards.sort(Comparator.comparingDouble(FeedCardDto::getFinalScore).reversed());
 
         if (feedCards.size() > limit) {
+            vibeMetrics.recordFeedGeneration(System.currentTimeMillis() - feedStart);
             return feedCards.subList(0, limit);
         }
+        vibeMetrics.recordFeedGeneration(System.currentTimeMillis() - feedStart);
         return feedCards;
     }
 

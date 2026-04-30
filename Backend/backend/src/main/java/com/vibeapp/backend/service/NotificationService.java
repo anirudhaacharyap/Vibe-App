@@ -1,6 +1,7 @@
 package com.vibeapp.backend.service;
 
 import com.google.firebase.messaging.*;
+import com.vibeapp.backend.metrics.VibeMetrics;
 import com.vibeapp.backend.model.User;
 import com.vibeapp.backend.repository.UserRepository;
 import org.slf4j.Logger;
@@ -35,9 +36,12 @@ public class NotificationService {
     private static final Logger logger = LoggerFactory.getLogger(NotificationService.class);
 
     private final UserRepository userRepository;
+    private final VibeMetrics vibeMetrics;
 
-    public NotificationService(UserRepository userRepository) {
+    public NotificationService(UserRepository userRepository,
+                               VibeMetrics vibeMetrics) {
         this.userRepository = userRepository;
+        this.vibeMetrics = vibeMetrics;
     }
 
     /**
@@ -85,8 +89,10 @@ public class NotificationService {
         try {
             String response = FirebaseMessaging.getInstance().send(message);
             logger.info("FCM notification sent to user {}: {}", userId, response);
+            vibeMetrics.recordFcmSuccess();
         } catch (FirebaseMessagingException e) {
             logger.error("FCM send failed for user {}: {}", userId, e.getMessage());
+            vibeMetrics.recordFcmFailed();
 
             // Handle specific error codes
             if (e.getMessagingErrorCode() == MessagingErrorCode.UNREGISTERED) {

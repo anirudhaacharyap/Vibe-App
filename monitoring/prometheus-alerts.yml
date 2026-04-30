@@ -1,0 +1,82 @@
+# =============================================================
+# Prometheus Alert Rules for Vibe App
+# =============================================================
+#
+# HOW ALERTS WORK:
+# Prometheus evaluates each `expr` every evaluation_interval
+# (15s by default). If the expression returns true for the
+# duration specified in `for`, the alert transitions from
+# PENDING → FIRING. Grafana picks up firing alerts and
+# displays them on the dashboard.
+#
+# ALERT STATES:
+#   inactive → the expr is false (everything is fine)
+#   pending  → the expr just became true, waiting for `for`
+#   firing   → the expr has been true for the full `for` duration
+# =============================================================
+
+groups:
+  - name: vibe-alerts
+    rules:
+
+    # ─── High 5xx Error Rate ──────────────────────────────
+    # If more than 0.1 server errors per second for 2 minutes,
+    # something is seriously broken (bad deploy, DB down, etc.)
+    - alert: HighErrorRate
+      expr: >
+        rate(http_server_requests_seconds_count{status=~"5.."}[5m]) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High 5xx error rate detected"
+        description: >
+          More than 0.1 server errors/sec for 2 minutes.
+          Check Spring Boot logs for stack traces.
+
+    # ─── Kafka Consumer Lag ───────────────────────────────
+    # If Kafka consumers fall behind by 100+ messages for
+    # 5 minutes, GPS pings and encounters are being delayed.
+    - alert: KafkaConsumerLag
+      expr: >
+        kafka_consumer_fetch_manager_records_lag > 100
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Kafka consumer falling behind"
+        description: >
+          Consumer lag exceeds 100 records for 5 minutes.
+          GPS pings may not be processed in real-time.
+
+    # ─── High JVM Heap Usage ──────────────────────────────
+    # If heap usage stays above 85% for 5 minutes, the app
+    # is at risk of OutOfMemoryError. Investigate memory leaks
+    # or increase -Xmx.
+    - alert: HighJvmHeap
+      expr: >
+        jvm_memory_used_bytes{area="heap"}
+        / jvm_memory_max_bytes{area="heap"} > 0.85
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "JVM heap above 85%"
+        description: >
+          Heap memory has been above 85% for 5 minutes.
+          Risk of OutOfMemoryError.
+
+    # ─── FastAPI ML Service Down ──────────────────────────
+    # If the ML service HTTP endpoint is unreachable for 1
+    # minute, gRPC calls for vectorization and scoring will
+    # fail, degrading the feed to placeholder scores.
+    - alert: FastApiDown
+      expr: up{job="fastapi-http"} == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "FastAPI ML service is down"
+        description: >
+          The ML service has been unreachable for 1 minute.
+          Feed scoring will fall back to placeholder values.

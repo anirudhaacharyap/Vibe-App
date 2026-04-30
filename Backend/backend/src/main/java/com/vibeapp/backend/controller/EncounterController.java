@@ -3,6 +3,7 @@ package com.vibeapp.backend.controller;
 import com.vibeapp.backend.dto.GpsPingRequest;
 import com.vibeapp.backend.kafka.event.GpsPingEvent;
 import com.vibeapp.backend.kafka.producer.EncounterEventProducer;
+import com.vibeapp.backend.metrics.VibeMetrics;
 import com.vibeapp.backend.model.User;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -20,9 +21,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class EncounterController {
 
     private final EncounterEventProducer eventProducer;
+    private final VibeMetrics vibeMetrics;
 
-    public EncounterController(EncounterEventProducer eventProducer) {
+    public EncounterController(EncounterEventProducer eventProducer,
+                               VibeMetrics vibeMetrics) {
         this.eventProducer = eventProducer;
+        this.vibeMetrics = vibeMetrics;
     }
 
     /**
@@ -50,6 +54,7 @@ public class EncounterController {
         );
 
         eventProducer.publishGpsPing(event);
+        vibeMetrics.recordGpsPing();
 
         return ResponseEntity.accepted().build();
     }

@@ -7,6 +7,7 @@ import com.vibeapp.grpc.FloatVector;
 import com.vibeapp.grpc.ScoreRequest;
 import com.vibeapp.grpc.ScoreResponse;
 import com.vibeapp.grpc.VectorizeRequest;
+import com.vibeapp.backend.metrics.VibeMetrics;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Service;
 
@@ -19,14 +20,21 @@ import java.util.List;
 @Service
 public class MusicGrpcClient {
 
-    // net.devh automatically tracks destination topologies defined in application.yaml under "vibe-ml"
     @GrpcClient("vibe-ml")
     private MusicServiceGrpc.MusicServiceBlockingStub musicStub;
+
+    private final VibeMetrics vibeMetrics;
+
+    public MusicGrpcClient(VibeMetrics vibeMetrics) {
+        this.vibeMetrics = vibeMetrics;
+    }
 
     /**
      * Converts raw text artists into a FloatVector float array utilizing Python's math arrays over the network.
      */
     public float[] vectorize(List<String> artists, List<Float> weights) {
+        long start = System.currentTimeMillis();
+
         VectorizeRequest request = VectorizeRequest.newBuilder()
                 .addAllArtistNames(artists)
                 .addAllPlayWeights(weights)
@@ -38,6 +46,8 @@ public class MusicGrpcClient {
         for (int i = 0; i < response.getValuesCount(); i++) {
             vector[i] = response.getValues(i);
         }
+
+        vibeMetrics.recordGrpcVectorize(System.currentTimeMillis() - start);
         return vector;
     }
 
@@ -69,6 +79,8 @@ public class MusicGrpcClient {
      * This is a 20x speedup that matters for responsive mobile feeds.
      */
     public List<Float> batchScore(List<Float> baseVector, List<List<Float>> otherVectors) {
+        long start = System.currentTimeMillis();
+
         FloatVector.Builder baseBuilder = FloatVector.newBuilder();
         for (float val : baseVector) baseBuilder.addValues(val);
 
@@ -87,6 +99,8 @@ public class MusicGrpcClient {
         for (float s : response.getScoresList()) {
             scores.add(s);
         }
+
+        vibeMetrics.recordGrpcBatchScore(System.currentTimeMillis() - start);
         return scores;
     }
 }
