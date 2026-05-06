@@ -6,9 +6,17 @@ class ApiConstants {
   ApiConstants._();
 
   // ─── Base URLs ───────────────────────────────────────────
-  // TODO: Replace with your laptop's LAN IP for physical device
-  static const String baseUrl = 'http://127.0.0.1:8090';
-  static const String wsUrl = 'ws://127.0.0.1:8090/ws/websocket';
+  /// The host for the backend API.
+  ///
+  /// Can be overridden at build time using:
+  /// `flutter run --dart-define=API_HOST=192.168.x.x`
+  static const String _apiHost = String.fromEnvironment(
+    'API_HOST',
+    defaultValue: '192.168.0.2',
+  );
+
+  static const String baseUrl = 'http://$_apiHost:8090';
+  static const String wsUrl = 'ws://$_apiHost:8090/ws/websocket';
   static const String graphqlUrl = '$baseUrl/graphql';
 
   // ─── Auth ────────────────────────────────────────────────
