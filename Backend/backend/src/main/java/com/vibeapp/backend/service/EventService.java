@@ -142,13 +142,36 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
+        // Collect member IDs to fetch in batch
+        List<UUID> memberUserIds = new ArrayList<>();
+        for (EventRoomMember m : allMembers) {
+            if (!m.getUserId().equals(userId)) {
+                memberUserIds.add(m.getUserId());
+            }
+        }
+
+        // Fetch users and matches in batch
+        List<User> users = userRepository.findAllById(memberUserIds);
+        List<com.vibeapp.backend.model.Match> matches = matchRepository.findAllByUserId(userId);
+
+        // Map users by ID to preserve the original member order
+        java.util.Map<UUID, User> userMap = new java.util.HashMap<>();
+        for (User u : users) {
+            userMap.put(u.getId(), u);
+        }
+
+        // Pre-compute matched user IDs for O(1) lookup
+        java.util.Set<UUID> matchedUserIds = new java.util.HashSet<>();
+        for (com.vibeapp.backend.model.Match m : matches) {
+            matchedUserIds.add(m.getUserAId().equals(userId) ? m.getUserBId() : m.getUserAId());
+        }
+
+        // Iterate over the original list to preserve order
         for (EventRoomMember m : allMembers) {
             if (m.getUserId().equals(userId)) continue; // Skip self
-
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
+            User u = userMap.get(m.getUserId());
+            if (u != null) {
+                boolean matched = matchedUserIds.contains(u.getId());
                 memberDtos.add(new EventMemberDto(
                         u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
                 ));
