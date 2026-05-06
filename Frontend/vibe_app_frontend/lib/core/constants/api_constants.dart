@@ -1,14 +1,27 @@
 /// API endpoints and URLs.
 ///
-/// For physical device: replace with your laptop's LAN IP.
-/// For Android emulator: use 10.0.2.2
+/// To override the base URLs (e.g., for physical device or emulator), use
+/// --dart-define or --dart-define-from-file.
+///
+/// For Android emulator: --dart-define=BASE_URL=http://10.0.2.2:8090
 class ApiConstants {
   ApiConstants._();
 
   // ─── Base URLs ───────────────────────────────────────────
-  // TODO: Replace with your laptop's LAN IP for physical device
-  static const String baseUrl = 'http://127.0.0.1:8090';
-  static const String wsUrl = 'ws://127.0.0.1:8090/ws/websocket';
+  /// Base URL for REST and GraphQL APIs.
+  /// Override with: --dart-define=BASE_URL=http://<your-ip>:8090
+  static const String baseUrl = String.fromEnvironment(
+    'BASE_URL',
+    defaultValue: 'http://127.0.0.1:8090',
+  );
+
+  /// WebSocket URL for real-time features.
+  /// Override with: --dart-define=WS_URL=ws://<your-ip>:8090/ws/websocket
+  static const String wsUrl = String.fromEnvironment(
+    'WS_URL',
+    defaultValue: 'ws://127.0.0.1:8090/ws/websocket',
+  );
+
   static const String graphqlUrl = '$baseUrl/graphql';
 
   // ─── Auth ────────────────────────────────────────────────
