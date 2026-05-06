@@ -1,3 +1,10 @@
+import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file if it exists
+# This must happen before any other local imports that might use them at module level.
+load_dotenv()
+
 import asyncio
 import logging
 import grpc
@@ -9,7 +16,6 @@ from servicers.music_servicer import MusicServicer
 from servicers.event_servicer import EventServicer
 from starlette_prometheus import metrics, PrometheusMiddleware
 from prometheus_client import start_http_server
-
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
