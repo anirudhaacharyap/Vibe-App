@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,6 +18,8 @@ public interface EventRoomMemberRepository extends JpaRepository<EventRoomMember
     List<EventRoomMember> findByEventRoomId(UUID eventRoomId);
 
     boolean existsByEventRoomIdAndUserId(UUID eventRoomId, UUID userId);
+
+    List<EventRoomMember> findByEventRoomIdAndUserIdIn(UUID eventRoomId, Collection<UUID> userIds);
 
     /**
      * Find the user's current active event room membership.
