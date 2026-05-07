@@ -1,0 +1,3 @@
+## 2025-02-23 - Batch Memory Map Lookups vs N+1 Loop Queries
+**Learning:** In Spring Boot/JPA applications, executing repository queries inside map operations or loops (`repository.findByUserId(id)` or `repository.existsByEventRoomIdAndUserId(roomId, id)`) causes severe N+1 database performance bottlenecks.
+**Action:** Extract a collection of IDs (`List<UUID>`), perform a single batched lookup `repository.findByUserIdIn(ids)`, and load the results into memory as a `Map<ID, Entity>` or `Set<ID>` for O(1) matching during iteration.
