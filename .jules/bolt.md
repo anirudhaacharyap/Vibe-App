@@ -1,0 +1,3 @@
+## 2024-05-19 - N+1 Query Anti-Pattern in Spring Repositories
+**Learning:** Found an N+1 query performance bottleneck where `findById` was called within loops to map related objects (e.g., in `MatchService.java` querying `User` entities per match). This pattern causes significant performance degradation as data sets grow because it executes a separate database query for each loop iteration.
+**Action:** Always inspect loops containing `findById` calls when exploring the codebase. Extract the entity IDs into a list and replace the loop body lookup with a single batched `findAllById(ids)` query. Then map the batched results by ID (`Collectors.toMap()`) for efficient O(1) memory lookup within the loop.

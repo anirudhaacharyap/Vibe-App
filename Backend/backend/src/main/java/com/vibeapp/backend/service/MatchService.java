@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Match Service — Retrieves match details for a user.
@@ -40,6 +42,15 @@ public class MatchService {
         List<Match> matches = matchRepository.findAllByUserId(userId);
         List<MatchDto> matchDtos = new ArrayList<>();
 
+        // Collect all other user IDs for a single batched query (fixes N+1 issue)
+        List<UUID> otherUserIds = matches.stream()
+            .map(match -> match.getUserAId().equals(userId) ? match.getUserBId() : match.getUserAId())
+            .toList();
+
+        // Fetch all other users at once and map them by ID for O(1) lookups
+        Map<UUID, User> usersById = userRepository.findAllById(otherUserIds).stream()
+            .collect(Collectors.toMap(User::getId, u -> u));
+
         for (Match match : matches) {
             // Figure out who the OTHER person is in this match.
             // If I'm userA, the other person is userB, and vice versa.
@@ -47,9 +58,8 @@ public class MatchService {
                 ? match.getUserBId()
                 : match.getUserAId();
 
-            // Fetch the other user's profile from the database
-            User otherUser = userRepository.findById(otherUserId)
-                .orElse(null);
+            // Fetch the other user's profile from the memory map
+            User otherUser = usersById.get(otherUserId);
 
             // Skip if the other user was deleted (shouldn't happen,
             // but defensive coding)
