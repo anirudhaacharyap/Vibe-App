@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Match Service — Retrieves match details for a user.
@@ -38,6 +40,19 @@ public class MatchService {
      */
     public List<MatchDto> getMatchesForUser(UUID userId) {
         List<Match> matches = matchRepository.findAllByUserId(userId);
+
+        // ⚡ Bolt Optimization: Fix N+1 query problem by batch fetching users
+        // Instead of querying the database inside the loop for every single match,
+        // we extract all the IDs and fetch them in one single query.
+
+        List<UUID> otherUserIds = matches.stream()
+            .map(match -> match.getUserAId().equals(userId) ? match.getUserBId() : match.getUserAId())
+            .toList();
+
+        // Fetch all other users in a single batched query and map them by ID for O(1) lookups
+        Map<UUID, User> otherUsersMap = userRepository.findAllById(otherUserIds).stream()
+            .collect(Collectors.toMap(User::getId, user -> user));
+
         List<MatchDto> matchDtos = new ArrayList<>();
 
         for (Match match : matches) {
@@ -47,9 +62,8 @@ public class MatchService {
                 ? match.getUserBId()
                 : match.getUserAId();
 
-            // Fetch the other user's profile from the database
-            User otherUser = userRepository.findById(otherUserId)
-                .orElse(null);
+            // O(1) lookup from memory instead of O(N) database queries
+            User otherUser = otherUsersMap.get(otherUserId);
 
             // Skip if the other user was deleted (shouldn't happen,
             // but defensive coding)
