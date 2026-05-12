@@ -1,0 +1,3 @@
+## 2025-01-20 - Custom Icon-Only GestureDetector Accessibilty
+**Learning:** In the Flutter app, custom icon-only interactive widgets (like those using `GestureDetector` instead of `IconButton`) are completely invisible to screen readers by default. They require manual wrapping with `Semantics(button: true, label: '...')` to ensure proper announcement and accessibility.
+**Action:** When implementing custom interactive icon buttons across the app, always include a `Semantics` wrapper with an accurate label and the `button: true` flag.
