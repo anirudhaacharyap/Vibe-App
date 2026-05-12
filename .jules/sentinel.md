@@ -1,0 +1,4 @@
+## 2025-05-12 - Hardcoded Database Credentials in Python Service
+**Vulnerability:** The Python machine learning service had hardcoded PostgreSQL database credentials (`password` and `user`) in `ml-service/kafka/music_consumer.py`.
+**Learning:** Hardcoding credentials in source files exposes secrets to anyone with access to the code. Python services like `ml-service` should retrieve sensitive data via environment variables loaded via `dotenv` (in development) or orchestration tools (in production). `os.getenv` should be used to fall back to safe defaults when not available.
+**Prevention:** Avoid defining secrets directly in scripts. Instead, use standard practices such as `os.getenv('DB_PASSWORD')` and rely on environment variable files or secret managers for configuring services, especially when Docker and orchestration tools are involved.
