@@ -1,0 +1,3 @@
+## 2024-06-25 - Fix N+1 query problem in MatchService
+**Learning:** In the Java Spring Boot backend, retrieving lists of matches one by one inside a loop (`userRepository.findById`) causes severe N+1 database performance bottlenecks.
+**Action:** Always extract entity IDs into a list and replace loop body lookups with a single batched query (e.g., `userRepository.findAllById(otherUserIds)`). Map the batched results by ID using `Collectors.toMap()` for efficient O(1) memory lookup inside the loop.
