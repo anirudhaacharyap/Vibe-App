@@ -3,21 +3,23 @@ import json
 import threading
 import psycopg2
 import grpc
+import os
 from generated import vibe_services_pb2
 from generated import vibe_services_pb2_grpc
 
 logger = logging.getLogger(__name__)
 
-# Database connection parameters — matches docker-compose.yml
+# Database connection parameters
 DB_CONFIG = {
-    "host": "host.docker.internal",   # Reaches host machine from inside Docker
-    "port": 5433,
-    "database": "vibeapp",
-    "user": "vibe",
-    "password": "localdev"
+    "host": os.environ.get("DB_HOST", "host.docker.internal"),
+    "port": int(os.environ.get("DB_PORT", 5433)),
+    "database": os.environ.get("DB_NAME", "vibeapp"),
+    "user": os.environ.get("DB_USER", "vibe"),
+    # Note: "localdev" is safe as a fallback strictly for local development
+    "password": os.environ.get("DB_PASSWORD", "localdev")
 }
 
-KAFKA_BOOTSTRAP = "host.docker.internal:9092"
+KAFKA_BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "host.docker.internal:9092")
 
 
 def _consume_loop():
