@@ -15,7 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Chat Service — Handles sending and retrieving chat messages.
@@ -153,10 +156,26 @@ public class ChatService {
 
         // Map each Message to MessageDto (include sender name)
         List<MessageDto> messageDtos = new ArrayList<>();
-        for (Message msg : messages) {
-            User sender = userRepository.findById(msg.getSenderId()).orElse(null);
-            String senderName = sender != null ? sender.getName() : "Unknown";
-            messageDtos.add(MessageDto.from(msg, senderName));
+
+        // ⚡ Bolt: Fix N+1 query problem by batch fetching senders
+        // 1. Extract all sender IDs
+        Set<UUID> senderIds = messages.stream()
+                .map(Message::getSenderId)
+                .collect(Collectors.toSet());
+
+        if (!senderIds.isEmpty()) {
+            // 2. Batch fetch all senders
+            List<User> senders = userRepository.findAllById(senderIds);
+
+            // 3. Map for O(1) memory lookup
+            Map<UUID, User> senderMap = senders.stream()
+                    .collect(Collectors.toMap(User::getId, u -> u));
+
+            for (Message msg : messages) {
+                User sender = senderMap.get(msg.getSenderId());
+                String senderName = sender != null ? sender.getName() : "Unknown";
+                messageDtos.add(MessageDto.from(msg, senderName));
+            }
         }
 
         return messageDtos;
