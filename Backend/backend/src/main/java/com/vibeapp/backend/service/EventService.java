@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * EventService — Core business logic for Event Mode.
@@ -87,8 +89,14 @@ public class EventService {
         }
 
         // Add members
+        // ⚡ Bolt Optimization: Fetch existing members once and use a Set for O(1) lookups to avoid N+1 queries.
+        Set<UUID> existingMemberIds = memberRepository.findByEventRoomId(room.getId())
+                .stream()
+                .map(EventRoomMember::getUserId)
+                .collect(Collectors.toSet());
+
         for (UUID userId : userIds) {
-            if (!memberRepository.existsByEventRoomIdAndUserId(room.getId(), userId)) {
+            if (!existingMemberIds.contains(userId)) {
                 EventRoomMember member = new EventRoomMember();
                 member.setEventRoomId(room.getId());
                 member.setUserId(userId);

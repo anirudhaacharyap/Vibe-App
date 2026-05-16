@@ -1,0 +1,3 @@
+## 2024-05-24 - PostgreSQL Docker Build Fails
+**Learning:** In this restricted environment, building the `postgres` docker image using `docker-compose up -d postgres` fails consistently with a whiteout file error (`failed to convert whiteout file "var/lib/apt/lists/.wh.auxfiles"`). This means any backend tests that rely on an active database context will fail locally.
+**Action:** Do not attempt to run the full `./gradlew test` suite if database calls are involved and cannot be mocked without extensive changes. Rely on compilation (`./gradlew build -x test`) and static analysis (`./gradlew check -x test`) to verify syntactic correctness of performance optimizations in the Spring Boot backend.
