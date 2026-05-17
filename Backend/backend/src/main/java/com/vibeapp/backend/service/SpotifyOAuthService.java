@@ -88,12 +88,15 @@ public class SpotifyOAuthService {
      *   user-read-recently-played → needed for future "recently played" features
      */
     public String buildAuthorizationUrl(UUID userId) {
+        String state = UUID.randomUUID().toString();
+        tokenStore.saveOauthState(state, userId);
+
         return UriComponentsBuilder.fromUriString(authUrl)
                 .queryParam("client_id", clientId)
                 .queryParam("response_type", "code")
                 .queryParam("redirect_uri", redirectUri)
                 .queryParam("scope", "user-top-read user-read-recently-played")
-                .queryParam("state", userId.toString())
+                .queryParam("state", state)
                 .build()
                 .toUriString();
     }
@@ -108,7 +111,8 @@ public class SpotifyOAuthService {
      *   4. Save Spotify user info to MusicProfile
      */
     public void handleCallback(String code, String state) {
-        UUID userId = UUID.fromString(state);
+        UUID userId = tokenStore.getAndRemoveUserIdFromState(state)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid or expired state token"));
         logger.info("handleCallback called for user {}", userId);
 
         // --- Step 1: Exchange authorization code for tokens ---

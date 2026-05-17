@@ -62,4 +62,28 @@ public class SpotifyTokenStore {
         redisTemplate.delete("spotify:access:" + userId);
         redisTemplate.delete("spotify:refresh:" + userId);
     }
+
+    /**
+     * Save OAuth state to prevent CSRF attacks.
+     */
+    public void saveOauthState(String state, UUID userId) {
+        redisTemplate.opsForValue().set(
+                "spotify:oauth_state:" + state,
+                userId.toString(),
+                Duration.ofMinutes(15)
+        );
+    }
+
+    /**
+     * Retrieve the user ID from the OAuth state and delete the key.
+     */
+    public Optional<UUID> getAndRemoveUserIdFromState(String state) {
+        String key = "spotify:oauth_state:" + state;
+        String userIdStr = redisTemplate.opsForValue().get(key);
+        if (userIdStr != null) {
+            redisTemplate.delete(key);
+            return Optional.of(UUID.fromString(userIdStr));
+        }
+        return Optional.empty();
+    }
 }
