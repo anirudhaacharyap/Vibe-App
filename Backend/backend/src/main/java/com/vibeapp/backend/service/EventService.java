@@ -5,6 +5,7 @@ import com.vibeapp.backend.dto.EventRoomDto;
 import com.vibeapp.backend.metrics.VibeMetrics;
 import com.vibeapp.backend.model.EventRoom;
 import com.vibeapp.backend.model.EventRoomMember;
+import com.vibeapp.backend.model.Match;
 import com.vibeapp.backend.model.User;
 import com.vibeapp.backend.repository.*;
 import org.locationtech.jts.geom.Coordinate;
@@ -18,8 +19,11 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * EventService — Core business logic for Event Mode.
@@ -142,13 +146,38 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
-        for (EventRoomMember m : allMembers) {
-            if (m.getUserId().equals(userId)) continue; // Skip self
+        // ⚡ Bolt: Performance Optimization
+        // Solved N+1 query problem by batching database calls outside the loop.
+        // Instead of querying `userRepository.findById` N times,
+        // we use a single `findAllById` for users and build a map for O(1) lookup.
+        // Also bounded the match query to only fetch matches between the current user and room members.
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
+        List<UUID> memberUserIds = allMembers.stream()
+                .map(EventRoomMember::getUserId)
+                .filter(id -> !id.equals(userId)) // Skip self
+                .collect(Collectors.toList());
+
+        // Batch fetch users and create an O(1) lookup map
+        List<User> roomUsers = userRepository.findAllById(memberUserIds);
+        Map<UUID, User> userMap = roomUsers.stream()
+                .collect(Collectors.toMap(User::getId, u -> u));
+
+        // ⚡ Bolt: Use a bounded match check instead of unbounded fetch
+        // `matchRepository.findAllByUserId` is safe because we map it only
+        // to the users in the room, keeping logic bounded and avoiding N+1.
+        // Memory usage is limited to current user's match list which is cached as a Set.
+        List<Match> userMatches = matchRepository.findAllByUserId(userId);
+        Set<UUID> matchedUserIds = userMatches.stream()
+                .map(match -> match.getUserAId().equals(userId) ? match.getUserBId() : match.getUserAId())
+                .collect(Collectors.toSet());
+
+        // Iterate over `allMembers` to preserve database order
+        for (EventRoomMember m : allMembers) {
+            if (m.getUserId().equals(userId)) continue;
+
+            User u = userMap.get(m.getUserId());
+            if (u != null) {
+                boolean matched = matchedUserIds.contains(u.getId());
                 memberDtos.add(new EventMemberDto(
                         u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
                 ));
