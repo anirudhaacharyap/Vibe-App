@@ -53,4 +53,13 @@ public interface MatchRepository extends JpaRepository<Match, UUID> {
            "(m.userAId = :a AND m.userBId = :b) OR " +
            "(m.userAId = :b AND m.userBId = :a)")
     boolean existsBetweenUsers(@Param("a") UUID a, @Param("b") UUID b);
+
+    /**
+     * Find all matches between a given user and a list of other users.
+     * This allows batched fetching to prevent N+1 queries.
+     */
+    @Query("SELECT m FROM Match m WHERE " +
+           "(m.userAId = :userId AND m.userBId IN :otherIds) OR " +
+           "(m.userBId = :userId AND m.userAId IN :otherIds)")
+    List<Match> findMatchesWithUsers(@Param("userId") UUID userId, @Param("otherIds") List<UUID> otherIds);
 }

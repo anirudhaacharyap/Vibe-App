@@ -5,6 +5,7 @@ import com.vibeapp.backend.dto.EventRoomDto;
 import com.vibeapp.backend.metrics.VibeMetrics;
 import com.vibeapp.backend.model.EventRoom;
 import com.vibeapp.backend.model.EventRoomMember;
+import com.vibeapp.backend.model.Match;
 import com.vibeapp.backend.model.User;
 import com.vibeapp.backend.repository.*;
 import org.locationtech.jts.geom.Coordinate;
@@ -140,15 +141,37 @@ public class EventService {
 
         // Build member list
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
-        List<EventMemberDto> memberDtos = new ArrayList<>();
 
+        // Optimize: Extract member IDs to fetch in batch, avoiding N+1
+        List<UUID> otherUserIds = new ArrayList<>();
         for (EventRoomMember m : allMembers) {
-            if (m.getUserId().equals(userId)) continue; // Skip self
+            if (!m.getUserId().equals(userId)) {
+                otherUserIds.add(m.getUserId());
+            }
+        }
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
+        // Optimize: Batch fetch all users at once and map by ID
+        List<User> users = userRepository.findAllById(otherUserIds);
+        java.util.Map<UUID, User> userMap = users.stream()
+                .collect(java.util.stream.Collectors.toMap(User::getId, u -> u));
+
+        List<Match> userMatches;
+        java.util.Set<UUID> matchedSet = new java.util.HashSet<>();
+
+        // Optimize: Batch fetch all matches for the current user against the specific users in the room
+        if (!otherUserIds.isEmpty()) {
+            userMatches = matchRepository.findMatchesWithUsers(userId, otherUserIds);
+            matchedSet = userMatches.stream()
+                    .map(m -> m.getUserAId().equals(userId) ? m.getUserBId() : m.getUserAId())
+                    .collect(java.util.stream.Collectors.toSet());
+        }
+
+        List<EventMemberDto> memberDtos = new ArrayList<>();
+        // Iterate over otherUserIds to preserve list order/duplicates
+        for (UUID otherId : otherUserIds) {
+            User u = userMap.get(otherId);
+            if (u != null) {
+                boolean matched = matchedSet.contains(u.getId());
                 memberDtos.add(new EventMemberDto(
                         u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
                 ));
