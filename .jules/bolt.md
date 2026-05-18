@@ -1,0 +1,3 @@
+## 2024-05-24 - Replace N+1 Query Bottlenecks with Batched Database Fetches
+**Learning:** Found a common backend performance issue (N+1 query) where database fetches were executed repeatedly inside a loop. The issue exists specifically in how we loop over `memberRepository` entries and check properties for each item.
+**Action:** When mapping or building data transfer objects from collections within a Java Spring Boot backend, batch load entities (e.g., via `findAllById()`) beforehand and replace loop body lookups with a single batched query, then convert batched results into HashSets or HashMaps to enable efficient O(1) lookups during iteration.
