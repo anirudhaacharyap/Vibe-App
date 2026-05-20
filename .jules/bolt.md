@@ -1,0 +1,3 @@
+## 2024-11-20 - Fix N+1 queries in FeedService
+**Learning:** Found N+1 queries in `FeedService.java`. For generating the feed, it queried `MusicProfile` and `EventRoomMember` for each nearby user individually within loops. This caused 2N database queries per feed generation request (where N is the number of nearby users).
+**Action:** Replaced the loop queries with batched `findByUserIdIn` queries. In `MusicProfileRepository` and `EventRoomMemberRepository`, I added support for fetching multiple user profiles and room memberships at once using an `IN` clause. Then, I stored the results in maps/sets for O(1) in-memory lookups within the `FeedService`. This reduced the number of queries to fetch feed data from O(N) to O(1).

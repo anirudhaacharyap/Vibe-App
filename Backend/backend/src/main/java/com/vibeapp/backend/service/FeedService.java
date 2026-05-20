@@ -81,16 +81,19 @@ public class FeedService {
         // Step 2: Parse nearby users
         List<User> nearbyUsers = new ArrayList<>();
         List<Double> distances = new ArrayList<>();
+        List<UUID> nearbyUserIds = new ArrayList<>();
 
         for (Object[] row : rows) {
             User user = new User();
-            user.setId((UUID) row[0]);
+            UUID id = (UUID) row[0];
+            user.setId(id);
             user.setName((String) row[1]);
             user.setAge((Integer) row[2]);
             user.setBio((String) row[3]);
             user.setIntent((String) row[4]);
             nearbyUsers.add(user);
             distances.add(((Number) row[5]).doubleValue());
+            nearbyUserIds.add(id);
         }
 
         // Step 3: Fetch music vectors
@@ -104,11 +107,19 @@ public class FeedService {
             myVector = defaultVector();
         }
 
+        // Fetch all nearby users' music profiles in one batched query
+        List<MusicProfile> theirProfiles = musicProfileRepository.findByUserIdIn(nearbyUserIds);
+        Map<UUID, MusicProfile> theirProfilesMap = theirProfiles.stream()
+                .collect(Collectors.toMap(MusicProfile::getUserId, profile -> profile));
+
         List<List<Float>> theirVectors = nearbyUsers.stream()
                 .map(u -> {
-                    Optional<MusicProfile> mp = musicProfileRepository.findByUserId(u.getId());
-                    return mp.map(p -> parseVector(p.getMusicVectorJson()))
-                            .orElse(defaultVector());
+                    MusicProfile p = theirProfilesMap.get(u.getId());
+                    if (p != null) {
+                        return parseVector(p.getMusicVectorJson());
+                    } else {
+                        return defaultVector();
+                    }
                 })
                 .collect(Collectors.toList());
 
@@ -127,6 +138,16 @@ public class FeedService {
                 .findActiveRoomForUser(currentUserId, java.time.LocalDateTime.now());
         UUID myEventRoomId = myEventRoom.map(EventRoomMember::getEventRoomId).orElse(null);
 
+        Set<UUID> nearbyUsersInSameEvent = new HashSet<>();
+        if (myEventRoomId != null) {
+             // Fetch all nearby users in the same event room in one query
+             List<EventRoomMember> sameEventMembers = eventRoomMemberRepository
+                     .findByEventRoomIdAndUserIdIn(myEventRoomId, nearbyUserIds);
+             for (EventRoomMember member : sameEventMembers) {
+                 nearbyUsersInSameEvent.add(member.getUserId());
+             }
+        }
+
         // Step 6: Build feed cards with real music scores + event boost
         List<FeedCardDto> feedCards = new ArrayList<>();
         for (int i = 0; i < nearbyUsers.size(); i++) {
@@ -138,8 +159,7 @@ public class FeedService {
 
             // Boost score if both users are in the same event room
             if (myEventRoomId != null) {
-                boolean inSameEvent = eventRoomMemberRepository
-                        .existsByEventRoomIdAndUserId(myEventRoomId, nearbyUsers.get(i).getId());
+                boolean inSameEvent = nearbyUsersInSameEvent.contains(nearbyUsers.get(i).getId());
                 if (inSameEvent) {
                     card.setInSameEvent(true);
                     card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
