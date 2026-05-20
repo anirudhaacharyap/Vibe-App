@@ -184,21 +184,25 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         // Pass button
-        GestureDetector(
-          onTap: () => _swiperController.swipe(CardSwiperDirection.left),
-          child: Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: VibeColors.surfaceLowest,
-              border: Border.all(color: VibeColors.ink, width: 2),
-              borderRadius: BorderRadius.zero,
-              boxShadow: VibeShadows.subtle,
-            ),
-            child: const Icon(
-              Icons.close,
-              color: VibeColors.error,
-              size: 24,
+        Semantics(
+          button: true,
+          label: 'Pass on user',
+          child: GestureDetector(
+            onTap: () => _swiperController.swipe(CardSwiperDirection.left),
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: VibeColors.surfaceLowest,
+                border: Border.all(color: VibeColors.ink, width: 2),
+                borderRadius: BorderRadius.zero,
+                boxShadow: VibeShadows.subtle,
+              ),
+              child: const Icon(
+                Icons.close,
+                color: VibeColors.error,
+                size: 24,
+              ),
             ),
           ),
         ),
@@ -206,21 +210,25 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         const SizedBox(width: 16),
 
         // Super like button
-        GestureDetector(
-          onTap: () {},
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: VibeColors.accentHighlight,
-              border: Border.all(color: VibeColors.ink, width: 2),
-              borderRadius: BorderRadius.zero,
-              boxShadow: VibeShadows.subtle,
-            ),
-            child: const Icon(
-              Icons.star,
-              color: VibeColors.ink,
-              size: 20,
+        Semantics(
+          button: true,
+          label: 'Super Like user',
+          child: GestureDetector(
+            onTap: () {},
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: VibeColors.accentHighlight,
+                border: Border.all(color: VibeColors.ink, width: 2),
+                borderRadius: BorderRadius.zero,
+                boxShadow: VibeShadows.subtle,
+              ),
+              child: const Icon(
+                Icons.star,
+                color: VibeColors.ink,
+                size: 20,
+              ),
             ),
           ),
         ),
@@ -228,21 +236,25 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         const SizedBox(width: 16),
 
         // Like button
-        GestureDetector(
-          onTap: () => _swiperController.swipe(CardSwiperDirection.right),
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: VibeColors.primary,
-              border: Border.all(color: VibeColors.ink, width: 2),
-              borderRadius: BorderRadius.zero,
-              boxShadow: VibeShadows.primary,
-            ),
-            child: const Icon(
-              Icons.favorite,
-              color: Colors.white,
-              size: 28,
+        Semantics(
+          button: true,
+          label: 'Like user',
+          child: GestureDetector(
+            onTap: () => _swiperController.swipe(CardSwiperDirection.right),
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: VibeColors.primary,
+                border: Border.all(color: VibeColors.ink, width: 2),
+                borderRadius: BorderRadius.zero,
+                boxShadow: VibeShadows.primary,
+              ),
+              child: const Icon(
+                Icons.favorite,
+                color: Colors.white,
+                size: 28,
+              ),
             ),
           ),
         ),
