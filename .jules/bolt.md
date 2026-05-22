@@ -1,0 +1,3 @@
+## 2024-05-19 - Avoid N+1 DB Queries in Backend Loop
+**Learning:** Found an N+1 query issue in `FeedService.java` where `musicProfileRepository.findByUserId` and `eventRoomMemberRepository.existsByEventRoomIdAndUserId` were being called in a loop for every nearby user. This can cause a massive performance bottleneck as the user base scales, leading to degraded feed latency.
+**Action:** Created custom repository methods `findByUserIdIn` and `findByEventRoomIdAndUserIdIn` to batch fetch data, mapped the results to memory (e.g. Map, Set), and executed lookups in O(1) time within the loop. This replaces N+1 queries with just 2 batch queries!
