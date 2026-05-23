@@ -1,0 +1,3 @@
+## 2024-05-14 - Add Semantics to Custom Interactive Icons in Flutter
+**Learning:** In Flutter, using a `GestureDetector` directly to create an interactive icon (e.g., a password visibility toggle) means screen readers do not recognize it as a button or announce its purpose. Custom icon-only interactive widgets must be manually wrapped in a `Semantics` widget.
+**Action:** Always wrap `GestureDetector` around icons with `Semantics(button: true, label: 'Descriptive Label')` to ensure screen readers correctly identify and announce the element as a button with its specific action. Use dynamic labels when the action toggles state (e.g., "Show password" vs. "Hide password").
