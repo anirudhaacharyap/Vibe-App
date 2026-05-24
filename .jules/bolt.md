@@ -1,0 +1,3 @@
+## 2024-06-11 - Resolving N+1 database queries in user feed iterations
+**Learning:** During feed generation in backend service, iterating over a list of nearby users and individually retrieving their `MusicProfile` or checking `EventRoomMember` associations introduces an N+1 performance bottleneck. Because each API/database query requires a round trip, nested lookups drastically impact performance.
+**Action:** Always batch fetch dependent objects by aggregating IDs into a list (using `stream().map().collect()`) before entering loop iterations. Implement JPA batch query methods like `findByUserIdIn` or `findByEventRoomIdAndUserIdIn`. Retrieve the data, load it into a map or set for O(1) in-memory lookups, and perform memory-based evaluations in loops.
