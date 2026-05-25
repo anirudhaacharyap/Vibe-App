@@ -49,6 +49,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      */
     Optional<User> findByEmail(String email);
 
+    List<User> findByIdIn(List<UUID> ids);
+
     /**
      * Find all users within a given radius of a point.
      *

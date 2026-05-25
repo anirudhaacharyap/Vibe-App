@@ -1,0 +1,3 @@
+## 2024-05-25 - Feed Generation and Event Room N+1 Optimizations
+**Learning:** In Java Spring Boot applications, looping through a list of IDs and querying the database for each ID (e.g., `findByUserId` inside a `.map` loop or `existsByEventRoomIdAndUserId` in a `for` loop) creates a classic N+1 query bottleneck.
+**Action:** Always batch fetch entities using an `IN` clause (e.g., `findByUserIdIn`) before the loop, store the results in an O(1) lookup structure (like a `Map` or `Set` keyed by ID), and then iterate. This collapses N database calls into a single call, dramatically improving latency on endpoints like `/feed` and event room details.
