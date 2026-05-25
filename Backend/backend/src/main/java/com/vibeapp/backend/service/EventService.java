@@ -17,9 +17,13 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * EventService — Core business logic for Event Mode.
@@ -142,13 +146,28 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
-        for (EventRoomMember m : allMembers) {
-            if (m.getUserId().equals(userId)) continue; // Skip self
+        List<UUID> memberUserIds = allMembers.stream()
+                .map(EventRoomMember::getUserId)
+                .filter(id -> !id.equals(userId))
+                .collect(Collectors.toList());
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
+        if (memberUserIds.isEmpty()) {
+            return Optional.of(new EventRoomDto(
+                    room.getId(), room.getUserCount(), room.getExpiresAt(), memberDtos
+            ));
+        }
+
+        Map<UUID, User> usersMap = userRepository.findByIdIn(memberUserIds).stream()
+                .collect(Collectors.toMap(User::getId, u -> u));
+
+        Set<UUID> matchedUserIds = matchRepository.findMatchesWithUsers(userId, memberUserIds).stream()
+                .map(m -> m.getUserAId().equals(userId) ? m.getUserBId() : m.getUserAId())
+                .collect(Collectors.toSet());
+
+        for (UUID memberUserId : memberUserIds) {
+            User u = usersMap.get(memberUserId);
+            if (u != null) {
+                boolean matched = matchedUserIds.contains(memberUserId);
                 memberDtos.add(new EventMemberDto(
                         u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
                 ));
