@@ -1,0 +1,3 @@
+## 2024-05-24 - Avoiding N+1 Queries in Spring Data JPA with IN clauses
+**Learning:** In Spring Boot applications processing collections (like feeds), issuing individual database queries inside a loop (N+1 bottleneck) severely degrades performance. Spring Data JPA makes it easy to replace this with a batched query using an `IN` clause (e.g., `findByUserIdIn`).
+**Action:** Always extract a collection of IDs from the target list, perform a single batched database fetch using the `IN` clause before the loop, and convert the result into a `Map` (for entities) or `Set` (for existence checks) by ID to allow O(1) memory lookups during the loop iteration.
