@@ -1,0 +1,4 @@
+## 2026-05-27 - Secure Configuration Defaults in application.yaml
+**Vulnerability:** Hardcoded database and JWT secrets in `application.yaml` and verbose exception logging (information leakage).
+**Learning:** The Java Spring Boot backend's `application.yaml` configuration can safely use environment variables with fallbacks (e.g., `${DB_PASSWORD:localdev}`) to prevent hardcoded credential exposure in production while maintaining local development convenience. Setting `server.error.include-message` and `server.error.include-binding-errors` to `never` prevents information leakage vulnerabilities that expose internal exception messages.
+**Prevention:** Use Spring's property placeholder syntax with defaults for all secrets, and strictly enforce `never` for error message inclusion in production profiles.
