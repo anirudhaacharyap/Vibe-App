@@ -21,12 +21,11 @@ class ProfileState {
     ProfileModel? profile,
     bool? isLoading,
     String? error,
-  }) =>
-      ProfileState(
-        profile: profile ?? this.profile,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => ProfileState(
+    profile: profile ?? this.profile,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 /// Profile notifier.
@@ -55,8 +54,9 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
 }
 
 /// Profile provider.
-final profileProvider =
-    StateNotifierProvider<ProfileNotifier, ProfileState>((ref) {
+final profileProvider = StateNotifierProvider<ProfileNotifier, ProfileState>((
+  ref,
+) {
   final repo = ref.read(profileRepositoryProvider);
   return ProfileNotifier(repo);
 });

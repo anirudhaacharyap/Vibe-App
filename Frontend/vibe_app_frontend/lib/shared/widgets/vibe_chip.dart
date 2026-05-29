@@ -29,19 +29,14 @@ class VibeChip extends StatelessWidget {
           color: isSelected
               ? VibeColors.accentHighlight
               : VibeColors.surfaceContainer,
-          border: Border.all(
-            color: VibeColors.ink,
-            width: isSelected ? 2 : 2,
-          ),
+          border: Border.all(color: VibeColors.ink, width: isSelected ? 2 : 2),
           borderRadius: BorderRadius.zero,
           boxShadow: isSelected ? VibeShadows.subtle : null,
         ),
         child: Center(
           child: Text(
             label.toUpperCase(),
-            style: VibeTextStyles.labelMd.copyWith(
-              color: VibeColors.ink,
-            ),
+            style: VibeTextStyles.labelMd.copyWith(color: VibeColors.ink),
           ),
         ),
       ),

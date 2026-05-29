@@ -55,7 +55,10 @@ class _MatchOverlayScreenState extends State<MatchOverlayScreen>
               return AnimatedBuilder(
                 animation: _confettiController,
                 builder: (context, _) {
-                  final y = (_confettiController.value * MediaQuery.of(context).size.height * 1.5) -
+                  final y =
+                      (_confettiController.value *
+                          MediaQuery.of(context).size.height *
+                          1.5) -
                       (index * 40.0);
                   final x = (index * 19.0) % screenWidth;
                   final colors = [
@@ -157,8 +160,7 @@ class _MatchOverlayScreenState extends State<MatchOverlayScreen>
                             Container(
                               width: double.infinity,
                               height: 8,
-                              color: VibeColors.surfaceLowest
-                                  .withOpacity(0.2),
+                              color: VibeColors.surfaceLowest.withOpacity(0.2),
                             ),
                             FractionallySizedBox(
                               widthFactor: widget.musicScore / 100,

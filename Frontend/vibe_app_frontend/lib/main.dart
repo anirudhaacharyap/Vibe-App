@@ -14,10 +14,12 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Set status bar style for the warm background
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+    ),
+  );
 
   // ─── Firebase initialization ─────────────────────────
   // TODO: Uncomment after running `flutterfire configure`
@@ -58,11 +60,7 @@ void main() async {
   //   // Router navigation handled in app
   // });
 
-  runApp(
-    const ProviderScope(
-      child: VibeApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: VibeApp()));
 }
 
 class VibeApp extends ConsumerWidget {

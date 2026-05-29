@@ -28,9 +28,7 @@ class VibeBottomNavBar extends StatelessWidget {
       height: 72,
       decoration: const BoxDecoration(
         color: VibeColors.surfaceLowest,
-        border: Border(
-          top: BorderSide(color: VibeColors.ink, width: 2),
-        ),
+        border: Border(top: BorderSide(color: VibeColors.ink, width: 2)),
       ),
       child: Row(
         children: List.generate(_items.length, (index) {
@@ -47,16 +45,14 @@ class VibeBottomNavBar extends StatelessWidget {
                   Icon(
                     item.icon,
                     size: 24,
-                    color:
-                        isActive ? VibeColors.primary : VibeColors.outline,
+                    color: isActive ? VibeColors.primary : VibeColors.outline,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     item.label,
                     style: VibeTextStyles.labelSm.copyWith(
                       fontSize: 10,
-                      color:
-                          isActive ? VibeColors.primary : VibeColors.outline,
+                      color: isActive ? VibeColors.primary : VibeColors.outline,
                     ),
                   ),
                 ],
