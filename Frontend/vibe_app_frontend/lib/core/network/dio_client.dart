@@ -32,23 +32,16 @@ class DioClient {
   }
 
   // Convenience methods
-  Future<Response> get(
-    String path, {
-    Map<String, dynamic>? queryParameters,
-  }) =>
+  Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) =>
       dio.get(path, queryParameters: queryParameters);
 
   Future<Response> post(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
-  }) =>
-      dio.post(path, data: data, queryParameters: queryParameters);
+  }) => dio.post(path, data: data, queryParameters: queryParameters);
 
-  Future<Response> put(
-    String path, {
-    dynamic data,
-  }) =>
+  Future<Response> put(String path, {dynamic data}) =>
       dio.put(path, data: data);
 
   Future<Response> delete(String path) => dio.delete(path);

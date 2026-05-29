@@ -11,8 +11,7 @@ class MusicProfileScreen extends ConsumerStatefulWidget {
   const MusicProfileScreen({super.key});
 
   @override
-  ConsumerState<MusicProfileScreen> createState() =>
-      _MusicProfileScreenState();
+  ConsumerState<MusicProfileScreen> createState() => _MusicProfileScreenState();
 }
 
 class _MusicProfileScreenState extends ConsumerState<MusicProfileScreen> {
@@ -41,12 +40,10 @@ class _MusicProfileScreenState extends ConsumerState<MusicProfileScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => context.pop(),
-                    child: const Icon(Icons.arrow_back,
-                        color: VibeColors.ink),
+                    child: const Icon(Icons.arrow_back, color: VibeColors.ink),
                   ),
                   const SizedBox(width: 16),
-                  Text('MUSIC PROFILE',
-                      style: VibeTextStyles.headlineMd),
+                  Text('MUSIC PROFILE', style: VibeTextStyles.headlineMd),
                 ],
               ),
             ),
@@ -55,10 +52,11 @@ class _MusicProfileScreenState extends ConsumerState<MusicProfileScreen> {
               child: profileState.isLoading
                   ? const Center(
                       child: CircularProgressIndicator(
-                          color: VibeColors.primary))
+                        color: VibeColors.primary,
+                      ),
+                    )
                   : SingleChildScrollView(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: profileState.profile?.spotifyConnected == true
                           ? _buildConnectedView(profileState)
                           : _buildConnectView(),
@@ -99,9 +97,7 @@ class _MusicProfileScreenState extends ConsumerState<MusicProfileScreen> {
                   children: [
                     Text(
                       'CONNECT SPOTIFY',
-                      style: VibeTextStyles.headlineSm.copyWith(
-                        fontSize: 16,
-                      ),
+                      style: VibeTextStyles.headlineSm.copyWith(fontSize: 16),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -111,10 +107,7 @@ class _MusicProfileScreenState extends ConsumerState<MusicProfileScreen> {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right,
-                color: VibeColors.outline,
-              ),
+              const Icon(Icons.chevron_right, color: VibeColors.outline),
             ],
           ),
         ),
@@ -132,9 +125,7 @@ class _MusicProfileScreenState extends ConsumerState<MusicProfileScreen> {
         // Top artists
         Text(
           'YOUR TOP ARTISTS',
-          style: VibeTextStyles.labelMd.copyWith(
-            color: VibeColors.primary,
-          ),
+          style: VibeTextStyles.labelMd.copyWith(color: VibeColors.primary),
         ),
         const SizedBox(height: 12),
 
@@ -147,7 +138,9 @@ class _MusicProfileScreenState extends ConsumerState<MusicProfileScreen> {
             itemBuilder: (context, index) {
               return Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 8),
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: VibeColors.surfaceLowest,
                   border: Border.all(color: VibeColors.ink, width: 2),
@@ -169,9 +162,7 @@ class _MusicProfileScreenState extends ConsumerState<MusicProfileScreen> {
         if (profile.genreDistribution.isNotEmpty) ...[
           Text(
             'GENRE DISTRIBUTION',
-            style: VibeTextStyles.labelMd.copyWith(
-              color: VibeColors.primary,
-            ),
+            style: VibeTextStyles.labelMd.copyWith(color: VibeColors.primary),
           ),
           const SizedBox(height: 16),
           _buildGenreEqualizer(profile.genreDistribution),
@@ -225,9 +216,7 @@ class _MusicProfileScreenState extends ConsumerState<MusicProfileScreen> {
   }
 
   Future<void> _connectSpotify() async {
-    final url = await ref
-        .read(profileProvider.notifier)
-        .getSpotifyAuthUrl();
+    final url = await ref.read(profileProvider.notifier).getSpotifyAuthUrl();
     if (url != null) {
       final uri = Uri.parse(url);
       if (await canLaunchUrl(uri)) {
