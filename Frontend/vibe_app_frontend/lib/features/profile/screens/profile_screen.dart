@@ -44,8 +44,7 @@ class ProfileScreen extends ConsumerWidget {
                         height: 24,
                         decoration: BoxDecoration(
                           color: VibeColors.accentHighlight,
-                          border: Border.all(
-                              color: VibeColors.ink, width: 2),
+                          border: Border.all(color: VibeColors.ink, width: 2),
                           borderRadius: BorderRadius.zero,
                         ),
                         child: const Icon(
@@ -87,9 +86,7 @@ class ProfileScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
-                  children: [
-                    VibeChip(label: 'BOTH', isSelected: true),
-                  ],
+                  children: [VibeChip(label: 'BOTH', isSelected: true)],
                 ),
               ),
 
@@ -114,11 +111,17 @@ class ProfileScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   children: [
-                    Expanded(child: _StatCard(value: '12', label: 'MATCHES')),
+                    Expanded(
+                      child: _StatCard(value: '12', label: 'MATCHES'),
+                    ),
                     const SizedBox(width: 8),
-                    Expanded(child: _StatCard(value: '5', label: 'PATHS')),
+                    Expanded(
+                      child: _StatCard(value: '5', label: 'PATHS'),
+                    ),
                     const SizedBox(width: 8),
-                    Expanded(child: _StatCard(value: '87', label: 'SCORE')),
+                    Expanded(
+                      child: _StatCard(value: '87', label: 'SCORE'),
+                    ),
                   ],
                 ),
               ),
@@ -126,22 +129,13 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 32),
 
               // Settings list
-              _SettingsItem(
-                label: 'Edit Profile',
-                onTap: () {},
-              ),
+              _SettingsItem(label: 'Edit Profile', onTap: () {}),
               _SettingsItem(
                 label: 'Music Profile',
                 onTap: () => context.push('/profile/music'),
               ),
-              _SettingsItem(
-                label: 'Notifications',
-                onTap: () {},
-              ),
-              _SettingsItem(
-                label: 'Privacy',
-                onTap: () {},
-              ),
+              _SettingsItem(label: 'Notifications', onTap: () {}),
+              _SettingsItem(label: 'Privacy', onTap: () {}),
               _SettingsItem(
                 label: 'Connect Spotify',
                 onTap: () => context.push('/profile/music'),
@@ -179,9 +173,7 @@ class _StatCard extends StatelessWidget {
         children: [
           Text(
             value,
-            style: VibeTextStyles.statLg.copyWith(
-              color: VibeColors.primary,
-            ),
+            style: VibeTextStyles.statLg.copyWith(color: VibeColors.primary),
           ),
           const SizedBox(height: 4),
           Text(label, style: VibeTextStyles.labelSm),
@@ -213,10 +205,7 @@ class _SettingsItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24),
         decoration: const BoxDecoration(
           border: Border(
-            bottom: BorderSide(
-              color: VibeColors.outlineVariant,
-              width: 1,
-            ),
+            bottom: BorderSide(color: VibeColors.outlineVariant, width: 1),
           ),
         ),
         child: Row(
@@ -225,16 +214,11 @@ class _SettingsItem extends StatelessWidget {
               child: Text(
                 label,
                 style: VibeTextStyles.bodyMedium.copyWith(
-                  color:
-                      isDestructive ? VibeColors.error : VibeColors.ink,
+                  color: isDestructive ? VibeColors.error : VibeColors.ink,
                 ),
               ),
             ),
-            Icon(
-              Icons.chevron_right,
-              color: VibeColors.outline,
-              size: 20,
-            ),
+            Icon(Icons.chevron_right, color: VibeColors.outline, size: 20),
           ],
         ),
       ),

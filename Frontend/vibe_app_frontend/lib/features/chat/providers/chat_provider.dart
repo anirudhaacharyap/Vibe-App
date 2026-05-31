@@ -32,13 +32,12 @@ class ChatState {
     bool? isLoading,
     bool? isConnected,
     String? error,
-  }) =>
-      ChatState(
-        messages: messages ?? this.messages,
-        isLoading: isLoading ?? this.isLoading,
-        isConnected: isConnected ?? this.isConnected,
-        error: error,
-      );
+  }) => ChatState(
+    messages: messages ?? this.messages,
+    isLoading: isLoading ?? this.isLoading,
+    isConnected: isConnected ?? this.isConnected,
+    error: error,
+  );
 }
 
 /// Chat notifier — handles STOMP WebSocket + REST fallback.
@@ -63,10 +62,7 @@ class ChatNotifier extends StateNotifier<ChatState> {
       // Connect STOMP
       _connectStomp(matchId);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Failed to load chat',
-      );
+      state = state.copyWith(isLoading: false, error: 'Failed to load chat');
     }
   }
 

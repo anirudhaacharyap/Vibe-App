@@ -1,4 +1,3 @@
-
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/storage/secure_storage.dart';
@@ -43,10 +42,7 @@ class AuthRepository {
   }) async {
     final response = await _client.post(
       ApiConstants.login,
-      data: {
-        'email': email,
-        'password': password,
-      },
+      data: {'email': email, 'password': password},
     );
     final auth = AuthResponse.fromJson(response.data);
     await _storage.saveToken(auth.token);

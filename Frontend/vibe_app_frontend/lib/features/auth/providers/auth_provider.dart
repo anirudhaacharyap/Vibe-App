@@ -40,13 +40,12 @@ class AuthState {
     bool? isLoading,
     String? error,
     String? userName,
-  }) =>
-      AuthState(
-        isAuthenticated: isAuthenticated ?? this.isAuthenticated,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-        userName: userName ?? this.userName,
-      );
+  }) => AuthState(
+    isAuthenticated: isAuthenticated ?? this.isAuthenticated,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+    userName: userName ?? this.userName,
+  );
 }
 
 /// Auth notifier.
@@ -60,10 +59,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> checkAuth() async {
     final hasToken = await _storage.hasToken();
     final name = await _storage.getUserName();
-    state = state.copyWith(
-      isAuthenticated: hasToken,
-      userName: name,
-    );
+    state = state.copyWith(isAuthenticated: hasToken, userName: name);
   }
 
   /// Register a new user.
@@ -90,19 +86,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: _extractError(e),
-      );
+      state = state.copyWith(isLoading: false, error: _extractError(e));
       return false;
     }
   }
 
   /// Login.
-  Future<bool> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> login({required String email, required String password}) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final auth = await _repo.login(email: email, password: password);
@@ -113,10 +103,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: _extractError(e),
-      );
+      state = state.copyWith(isLoading: false, error: _extractError(e));
       return false;
     }
   }

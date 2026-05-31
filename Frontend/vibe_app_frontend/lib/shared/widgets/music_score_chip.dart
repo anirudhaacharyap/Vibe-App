@@ -20,9 +20,7 @@ class MusicScoreChip extends StatelessWidget {
       ),
       child: Text(
         '♪ $score% MATCH',
-        style: VibeTextStyles.labelMd.copyWith(
-          color: VibeColors.ink,
-        ),
+        style: VibeTextStyles.labelMd.copyWith(color: VibeColors.ink),
       ),
     );
   }

@@ -25,8 +25,8 @@ class MessageModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'matchId': matchId,
-        'senderId': senderId,
-        'content': content,
-      };
+    'matchId': matchId,
+    'senderId': senderId,
+    'content': content,
+  };
 }
