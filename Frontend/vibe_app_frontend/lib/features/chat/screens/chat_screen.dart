@@ -15,11 +15,7 @@ class ChatScreen extends ConsumerStatefulWidget {
   final String matchId;
   final String matchName;
 
-  const ChatScreen({
-    super.key,
-    required this.matchId,
-    required this.matchName,
-  });
+  const ChatScreen({super.key, required this.matchId, required this.matchName});
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -35,8 +31,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _currentUserId =
-          await ref.read(secureStorageProvider).getUserId();
+      _currentUserId = await ref.read(secureStorageProvider).getUserId();
       ref.read(chatProvider.notifier).openChat(widget.matchId);
     });
   }
@@ -88,7 +83,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               child: chatState.isLoading
                   ? const Center(
                       child: CircularProgressIndicator(
-                          color: VibeColors.primary))
+                        color: VibeColors.primary,
+                      ),
+                    )
                   : _buildMessageList(chatState.messages),
             ),
 
@@ -162,9 +159,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       duration: const Duration(milliseconds: 200),
       decoration: const BoxDecoration(
         color: VibeColors.accentVibe,
-        border: Border(
-          bottom: BorderSide(color: VibeColors.ink, width: 2),
-        ),
+        border: Border(bottom: BorderSide(color: VibeColors.ink, width: 2)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -212,16 +207,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         // Date separator
         Widget? dateSeparator;
         if (index == 0 ||
-            !_isSameDay(
-              messages[index].sentAt,
-              messages[index - 1].sentAt,
-            )) {
+            !_isSameDay(messages[index].sentAt, messages[index - 1].sentAt)) {
           dateSeparator = Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 4),
+                  horizontal: 12,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: VibeColors.surfaceContainer,
                   border: Border.all(color: VibeColors.ink, width: 1),
@@ -239,10 +233,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         return Column(
           children: [
             if (dateSeparator != null) dateSeparator,
-            _MessageBubble(
-              message: message,
-              isSent: isSent,
-            ),
+            _MessageBubble(message: message, isSent: isSent),
           ],
         );
       },
@@ -258,9 +249,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return Container(
       decoration: const BoxDecoration(
         color: VibeColors.surfaceLowest,
-        border: Border(
-          top: BorderSide(color: VibeColors.ink, width: 2),
-        ),
+        border: Border(top: BorderSide(color: VibeColors.ink, width: 2)),
       ),
       padding: const EdgeInsets.all(12),
       child: Row(
@@ -282,7 +271,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 10),
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                 ),
                 onSubmitted: (_) => _sendMessage(),
               ),

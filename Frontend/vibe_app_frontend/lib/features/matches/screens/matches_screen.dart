@@ -29,10 +29,12 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
   @override
   Widget build(BuildContext context) {
     final matchState = ref.watch(matchProvider);
-    final newMatches =
-        matchState.matches.where((m) => m.lastMessage == null).toList();
-    final chatMatches =
-        matchState.matches.where((m) => m.lastMessage != null).toList();
+    final newMatches = matchState.matches
+        .where((m) => m.lastMessage == null)
+        .toList();
+    final chatMatches = matchState.matches
+        .where((m) => m.lastMessage != null)
+        .toList();
 
     return Scaffold(
       backgroundColor: VibeColors.background,
@@ -49,9 +51,7 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
             // Search field
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: VibeInputField(
-                hint: 'Search matches...',
-              ),
+              child: VibeInputField(hint: 'Search matches...'),
             ),
 
             const SizedBox(height: 20),
@@ -61,52 +61,54 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
               child: matchState.isLoading
                   ? const Center(
                       child: CircularProgressIndicator(
-                          color: VibeColors.primary))
+                        color: VibeColors.primary,
+                      ),
+                    )
                   : matchState.matches.isEmpty
-                      ? _buildEmptyState()
-                      : ListView(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          children: [
-                            // New matches horizontal row
-                            if (newMatches.isNotEmpty) ...[
-                              Text(
-                                'NEW',
-                                style: VibeTextStyles.labelMd.copyWith(
-                                  color: VibeColors.primary,
-                                  letterSpacing: 2,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                height: 96,
-                                child: ListView.separated(
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: newMatches.length,
-                                  separatorBuilder: (_, __) =>
-                                      const SizedBox(width: 12),
-                                  itemBuilder: (context, index) {
-                                    return _NewMatchItem(
-                                      match: newMatches[index],
-                                      onTap: () => _openChat(newMatches[index]),
-                                    );
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: 24),
-                            ],
+                  ? _buildEmptyState()
+                  : ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        // New matches horizontal row
+                        if (newMatches.isNotEmpty) ...[
+                          Text(
+                            'NEW',
+                            style: VibeTextStyles.labelMd.copyWith(
+                              color: VibeColors.primary,
+                              letterSpacing: 2,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            height: 96,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: newMatches.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 12),
+                              itemBuilder: (context, index) {
+                                return _NewMatchItem(
+                                  match: newMatches[index],
+                                  onTap: () => _openChat(newMatches[index]),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
 
-                            // Chat matches vertical list
-                            ...chatMatches.map((match) {
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: _MatchListItem(
-                                  match: match,
-                                  onTap: () => _openChat(match),
-                                ),
-                              );
-                            }),
-                          ],
-                        ),
+                        // Chat matches vertical list
+                        ...chatMatches.map((match) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: _MatchListItem(
+                              match: match,
+                              onTap: () => _openChat(match),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
             ),
           ],
         ),
@@ -115,9 +117,7 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
   }
 
   void _openChat(MatchModel match) {
-    context.push(
-      '/matches/${match.matchId}/chat?name=${match.name}',
-    );
+    context.push('/matches/${match.matchId}/chat?name=${match.name}');
   }
 
   Widget _buildEmptyState() {
@@ -224,9 +224,7 @@ class _MatchListItem extends StatelessWidget {
                 Text(
                   match.name,
                   style: VibeTextStyles.titleLg.copyWith(
-                    color: match.isUnread
-                        ? VibeColors.primary
-                        : VibeColors.ink,
+                    color: match.isUnread ? VibeColors.primary : VibeColors.ink,
                   ),
                 ),
                 if (match.lastMessage != null)

@@ -16,9 +16,9 @@ class EventRoomModel {
     return EventRoomModel(
       eventId: json['eventId']?.toString() ?? '',
       userCount: json['userCount'] ?? 0,
-      expiresAt:
-          DateTime.tryParse(json['expiresAt'] ?? '') ?? DateTime.now(),
-      members: (json['members'] as List?)
+      expiresAt: DateTime.tryParse(json['expiresAt'] ?? '') ?? DateTime.now(),
+      members:
+          (json['members'] as List?)
               ?.map((e) => EventMember.fromJson(e))
               .toList() ??
           [],
