@@ -1,0 +1,3 @@
+## 2024-05-24 - Flutter Accessibility for Icon-only Interactive Widgets
+**Learning:** In Flutter, custom icon-only interactive widgets (such as those using `GestureDetector`) do not automatically announce their purpose to screen readers. They require manual wrapping with `Semantics(button: true, label: '...')` to ensure they are properly accessible, unlike standard Flutter Buttons which handle this automatically.
+**Action:** Always verify if a `GestureDetector` or similar interactive widget is visually represented only by an icon, and if so, proactively wrap it in a `Semantics` widget with an appropriate `label`.
