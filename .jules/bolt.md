@@ -1,0 +1,3 @@
+## 2026-06-01 - Avoid N+1 query bottlenecks in iterations
+**Learning:** In backend services (e.g., FeedService.java), loops that perform database queries (like `musicProfileRepository.findByUserId` or `eventRoomMemberRepository.existsByEventRoomIdAndUserId`) for each iteration cause severe N+1 performance bottlenecks.
+**Action:** Actively optimize loops iterating over users by replacing loop-body database calls with batched queries. Execute the query before the loop (e.g., `findByUserIdIn`), extract results into a `Map<UUID, Entity>` or `Set<UUID>` for O(1) memory lookup, and use these collections within the loop to eliminate repeated database calls.
