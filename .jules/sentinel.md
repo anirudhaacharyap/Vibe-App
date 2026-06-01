@@ -1,0 +1,4 @@
+## 2024-06-01 - Hardcoded credentials and info leakage in Spring Boot configuration
+**Vulnerability:** Hardcoded credentials (DB and JWT secret) and sensitive error information leakage were found in `application.yaml`.
+**Learning:** Default development setups often hardcode credentials and expose verbose errors which can be accidentally deployed to production. Spring boot error configuration should be set to 'never' to prevent info leakage, and secrets should be parameterized.
+**Prevention:** Always define secrets as environment variables with fallbacks (e.g., `${DB_PASSWORD:localdev}`) and ensure `server.error.include-message` and `include-binding-errors` are set to `never` in Spring applications.
