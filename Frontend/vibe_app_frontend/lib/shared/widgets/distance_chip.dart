@@ -20,9 +20,7 @@ class DistanceChip extends StatelessWidget {
       ),
       child: Text(
         distance.toUpperCase(),
-        style: VibeTextStyles.labelMd.copyWith(
-          color: VibeColors.ink,
-        ),
+        style: VibeTextStyles.labelMd.copyWith(color: VibeColors.ink),
       ),
     );
   }

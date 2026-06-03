@@ -15,22 +15,17 @@ class FeedState {
   final bool isLoading;
   final String? error;
 
-  const FeedState({
-    this.cards = const [],
-    this.isLoading = false,
-    this.error,
-  });
+  const FeedState({this.cards = const [], this.isLoading = false, this.error});
 
   FeedState copyWith({
     List<FeedCardModel>? cards,
     bool? isLoading,
     String? error,
-  }) =>
-      FeedState(
-        cards: cards ?? this.cards,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => FeedState(
+    cards: cards ?? this.cards,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 /// Feed notifier.
@@ -46,10 +41,7 @@ class FeedNotifier extends StateNotifier<FeedState> {
       final cards = await _repo.getFeed(lat: lat, lng: lng);
       state = state.copyWith(cards: cards, isLoading: false);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Failed to load feed',
-      );
+      state = state.copyWith(isLoading: false, error: 'Failed to load feed');
     }
   }
 
