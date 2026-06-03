@@ -32,10 +32,10 @@ class FeedCardModel {
       bio: json['bio'],
       profileImageUrl: json['profileImageUrl'],
       distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0.0,
-      musicScore: ((json['finalScore'] as num?)?.toDouble() ?? 0.0 * 100).round(),
-      topArtists: (json['topArtists'] as List?)
-              ?.map((e) => e.toString())
-              .toList() ??
+      musicScore: ((json['finalScore'] as num?)?.toDouble() ?? 0.0 * 100)
+          .round(),
+      topArtists:
+          (json['topArtists'] as List?)?.map((e) => e.toString()).toList() ??
           [],
       inSameEvent: json['inSameEvent'] ?? false,
       intent: json['intent'],

@@ -221,10 +221,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         const SizedBox(height: 20),
 
         // Intent selection
-        Text(
-          'WHAT ARE YOU LOOKING FOR?',
-          style: VibeTextStyles.labelMd,
-        ),
+        Text('WHAT ARE YOU LOOKING FOR?', style: VibeTextStyles.labelMd),
         const SizedBox(height: 8),
         Row(
           children: [

@@ -19,20 +19,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _slides = const [
     _SlideData(
       title: 'MATCH BY MUSIC',
-      body:
-          'Connect Spotify and find people who vibe with your taste',
+      body: 'Connect Spotify and find people who vibe with your taste',
       type: _SlideType.music,
     ),
     _SlideData(
       title: 'PEOPLE AROUND YOU',
-      body:
-          'Discover people nearby — see who crosses your path',
+      body: 'Discover people nearby — see who crosses your path',
       type: _SlideType.proximity,
     ),
     _SlideData(
       title: 'EVENT MODE',
-      body:
-          'When your crew is at a fest or concert, Vibe goes live',
+      body: 'When your crew is at a fest or concert, Vibe goes live',
       type: _SlideType.event,
     ),
   ];
@@ -82,8 +79,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                onPageChanged: (index) =>
-                    setState(() => _currentPage = index),
+                onPageChanged: (index) => setState(() => _currentPage = index),
                 itemCount: _slides.length,
                 itemBuilder: (context, index) {
                   return _SlideWidget(data: _slides[index]);
@@ -160,12 +156,7 @@ class _SlideWidget extends StatelessWidget {
       child: Column(
         children: [
           // Illustration area — top 55%
-          Expanded(
-            flex: 55,
-            child: Center(
-              child: _buildIllustration(),
-            ),
-          ),
+          Expanded(flex: 55, child: Center(child: _buildIllustration())),
 
           // Text area — bottom 45%
           Expanded(
@@ -173,10 +164,7 @@ class _SlideWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  data.title,
-                  style: VibeTextStyles.headlineLg,
-                ),
+                Text(data.title, style: VibeTextStyles.headlineLg),
                 const SizedBox(height: 16),
                 Text(
                   data.body,
@@ -305,11 +293,7 @@ class _ProximityIllustration extends StatelessWidget {
             ),
           ),
           // Center dot
-          Container(
-            width: 16,
-            height: 16,
-            color: VibeColors.ink,
-          ),
+          Container(width: 16, height: 16, color: VibeColors.ink),
         ],
       ),
     );
@@ -371,11 +355,7 @@ class _EventIllustration extends StatelessWidget {
           Positioned(
             left: 40,
             top: 60,
-            child: Container(
-              width: 40,
-              height: 40,
-              color: VibeColors.primary,
-            ),
+            child: Container(width: 40, height: 40, color: VibeColors.primary),
           ),
         ],
       ),

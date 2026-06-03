@@ -43,9 +43,10 @@ class _EventModeScreenState extends ConsumerState<EventModeScreen>
     });
 
     _eqAnimations = _eqControllers.map((c) {
-      return Tween<double>(begin: 4, end: 48).animate(
-        CurvedAnimation(parent: c, curve: Curves.easeInOut),
-      );
+      return Tween<double>(
+        begin: 4,
+        end: 48,
+      ).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut));
     }).toList();
 
     for (int i = 0; i < _eqControllers.length; i++) {
@@ -97,9 +98,7 @@ class _EventModeScreenState extends ConsumerState<EventModeScreen>
                   const SizedBox(height: 16),
 
                   // People grid
-                  Expanded(
-                    child: _buildPeopleGrid(eventState.members),
-                  ),
+                  Expanded(child: _buildPeopleGrid(eventState.members)),
 
                   // Equalizer animation
                   _buildEqualizer(screenWidth),
@@ -266,9 +265,7 @@ class _EventModeScreenState extends ConsumerState<EventModeScreen>
           const SizedBox(height: 8),
           Text(
             'Events activate when enough\npeople are nearby',
-            style: VibeTextStyles.bodySm.copyWith(
-              color: VibeColors.outline,
-            ),
+            style: VibeTextStyles.bodySm.copyWith(color: VibeColors.outline),
             textAlign: TextAlign.center,
           ),
         ],

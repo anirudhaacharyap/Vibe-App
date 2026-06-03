@@ -28,13 +28,12 @@ class EventState {
     List<EventMember>? members,
     bool? isLoading,
     String? error,
-  }) =>
-      EventState(
-        activeEvent: activeEvent ?? this.activeEvent,
-        members: members ?? this.members,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => EventState(
+    activeEvent: activeEvent ?? this.activeEvent,
+    members: members ?? this.members,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 /// Event notifier.
@@ -64,8 +63,7 @@ class EventNotifier extends StateNotifier<EventState> {
 }
 
 /// Event provider.
-final eventProvider =
-    StateNotifierProvider<EventNotifier, EventState>((ref) {
+final eventProvider = StateNotifierProvider<EventNotifier, EventState>((ref) {
   final repo = ref.read(eventRepositoryProvider);
   return EventNotifier(repo);
 });

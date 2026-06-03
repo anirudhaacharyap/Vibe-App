@@ -54,7 +54,8 @@ class _VibeInputFieldState extends State<VibeInputField> {
     super.dispose();
   }
 
-  bool get _hasError => widget.errorText != null && widget.errorText!.isNotEmpty;
+  bool get _hasError =>
+      widget.errorText != null && widget.errorText!.isNotEmpty;
 
   List<BoxShadow>? get _shadow {
     if (_hasError) {
@@ -84,10 +85,7 @@ class _VibeInputFieldState extends State<VibeInputField> {
       children: [
         // Label — Space Mono Bold ALL CAPS
         if (widget.label != null) ...[
-          Text(
-            widget.label!.toUpperCase(),
-            style: VibeTextStyles.labelMd,
-          ),
+          Text(widget.label!.toUpperCase(), style: VibeTextStyles.labelMd),
           const SizedBox(height: 8),
         ],
 
@@ -124,12 +122,9 @@ class _VibeInputFieldState extends State<VibeInputField> {
               errorBorder: InputBorder.none,
               suffixIcon: widget.isPassword
                   ? GestureDetector(
-                      onTap: () =>
-                          setState(() => _obscureText = !_obscureText),
+                      onTap: () => setState(() => _obscureText = !_obscureText),
                       child: Icon(
-                        _obscureText
-                            ? Icons.visibility_off
-                            : Icons.visibility,
+                        _obscureText ? Icons.visibility_off : Icons.visibility,
                         color: VibeColors.outline,
                         size: 20,
                       ),

@@ -11,8 +11,10 @@ class DefaultFirebaseOptions {
   static get currentPlatform {
     // TODO: Run `flutterfire configure` to generate real options
     if (kDebugMode) {
-      print('⚠️ Using placeholder Firebase options. '
-          'Run `flutterfire configure` to generate real config.');
+      print(
+        '⚠️ Using placeholder Firebase options. '
+        'Run `flutterfire configure` to generate real config.',
+      );
     }
     throw UnsupportedError(
       'DefaultFirebaseOptions have not been configured for this platform. '

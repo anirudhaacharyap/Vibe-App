@@ -6,11 +6,7 @@ class VibeLoadingIndicator extends StatefulWidget {
   final double height;
   final Color? color;
 
-  const VibeLoadingIndicator({
-    super.key,
-    this.height = 40,
-    this.color,
-  });
+  const VibeLoadingIndicator({super.key, this.height = 40, this.color});
 
   @override
   State<VibeLoadingIndicator> createState() => _VibeLoadingIndicatorState();
@@ -32,9 +28,10 @@ class _VibeLoadingIndicatorState extends State<VibeLoadingIndicator>
     });
 
     _animations = _controllers.map((controller) {
-      return Tween<double>(begin: 0.3, end: 1.0).animate(
-        CurvedAnimation(parent: controller, curve: Curves.easeInOut),
-      );
+      return Tween<double>(
+        begin: 0.3,
+        end: 1.0,
+      ).animate(CurvedAnimation(parent: controller, curve: Curves.easeInOut));
     }).toList();
 
     // Stagger start times
