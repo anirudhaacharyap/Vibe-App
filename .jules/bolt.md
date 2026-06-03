@@ -1,0 +1,3 @@
+## 2024-05-24 - N+1 Queries in Batch Processing
+**Learning:** In the Java Spring Boot backend, loop-based processing over entities (like calculating match scores for nearby users in `FeedService` or checking event room memberships) causes N+1 query performance bottlenecks when repository methods (e.g., `findByUserId` or `existsByEventRoomIdAndUserId`) are called per iteration.
+**Action:** Actively optimize loops in backend services (like `EventService` and `FeedService`) by replacing in-loop query lookups with batched database queries. Extract entity IDs into a List/Set, perform a single batched query (e.g., `findByUserIdIn` or `findByEventRoomId`), and construct a `Map` or `Set` for O(1) memory lookup within the loop.
