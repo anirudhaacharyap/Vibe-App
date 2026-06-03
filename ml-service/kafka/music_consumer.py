@@ -1,4 +1,5 @@
 import logging
+import os
 import json
 import threading
 import psycopg2
@@ -14,7 +15,7 @@ DB_CONFIG = {
     "port": 5433,
     "database": "vibeapp",
     "user": "vibe",
-    "password": "localdev"
+    "password": os.environ.get("DB_PASSWORD", "localdev")
 }
 
 KAFKA_BOOTSTRAP = "host.docker.internal:9092"
