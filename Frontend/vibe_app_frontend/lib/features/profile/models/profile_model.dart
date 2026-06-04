@@ -30,12 +30,13 @@ class ProfileModel {
       bio: json['bio'],
       intent: json['intent'],
       profileImageUrl: json['profileImageUrl'],
-      topArtists: (json['topArtists'] as List?)
-              ?.map((e) => e.toString())
-              .toList() ??
+      topArtists:
+          (json['topArtists'] as List?)?.map((e) => e.toString()).toList() ??
           [],
-      genreDistribution: (json['genreDistribution'] as Map?)
-              ?.map((k, v) => MapEntry(k.toString(), (v as num).toDouble())) ??
+      genreDistribution:
+          (json['genreDistribution'] as Map?)?.map(
+            (k, v) => MapEntry(k.toString(), (v as num).toDouble()),
+          ) ??
           {},
       spotifyConnected: json['spotifyConnected'] ?? false,
     );

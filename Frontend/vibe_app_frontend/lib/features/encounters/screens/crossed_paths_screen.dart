@@ -13,8 +13,7 @@ class CrossedPathsScreen extends ConsumerStatefulWidget {
   const CrossedPathsScreen({super.key});
 
   @override
-  ConsumerState<CrossedPathsScreen> createState() =>
-      _CrossedPathsScreenState();
+  ConsumerState<CrossedPathsScreen> createState() => _CrossedPathsScreenState();
 }
 
 class _CrossedPathsScreenState extends ConsumerState<CrossedPathsScreen> {
@@ -44,44 +43,44 @@ class _CrossedPathsScreenState extends ConsumerState<CrossedPathsScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text('CROSSED PATHS',
-                  style: VibeTextStyles.headlineMd),
+              child: Text('CROSSED PATHS', style: VibeTextStyles.headlineMd),
             ),
 
             Expanded(
               child: encounterState.isLoading
                   ? const Center(
                       child: CircularProgressIndicator(
-                          color: VibeColors.primary))
+                        color: VibeColors.primary,
+                      ),
+                    )
                   : encounterState.encounters.isEmpty
-                      ? _buildEmptyState()
-                      : ListView(
-                          padding:
-                              const EdgeInsets.symmetric(horizontal: 16),
-                          children: [
-                            // Pending reveals banner
-                            if (unrevealed.isNotEmpty)
-                              _buildPendingBanner(unrevealed.length),
+                  ? _buildEmptyState()
+                  : ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        // Pending reveals banner
+                        if (unrevealed.isNotEmpty)
+                          _buildPendingBanner(unrevealed.length),
 
-                            const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                            // Revealed encounters
-                            ...revealed.map((e) => Padding(
-                                  padding:
-                                      const EdgeInsets.only(bottom: 16),
-                                  child:
-                                      _RevealedEncounterCard(encounter: e),
-                                )),
-
-                            // Unrevealed encounters
-                            ...unrevealed.map((e) => Padding(
-                                  padding:
-                                      const EdgeInsets.only(bottom: 16),
-                                  child: _UnrevealedEncounterCard(
-                                      encounter: e),
-                                )),
-                          ],
+                        // Revealed encounters
+                        ...revealed.map(
+                          (e) => Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: _RevealedEncounterCard(encounter: e),
+                          ),
                         ),
+
+                        // Unrevealed encounters
+                        ...unrevealed.map(
+                          (e) => Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: _UnrevealedEncounterCard(encounter: e),
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ],
         ),
@@ -94,8 +93,7 @@ class _CrossedPathsScreenState extends ConsumerState<CrossedPathsScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: VibeColors.secondary,
-        border: Border.all(
-            color: VibeColors.accentHighlight, width: 2),
+        border: Border.all(color: VibeColors.accentHighlight, width: 2),
         borderRadius: BorderRadius.zero,
       ),
       child: Row(
@@ -113,9 +111,7 @@ class _CrossedPathsScreenState extends ConsumerState<CrossedPathsScreen> {
           SizedBox(
             width: 80,
             height: 4,
-            child: Container(
-              color: VibeColors.primary,
-            ),
+            child: Container(color: VibeColors.primary),
           ),
         ],
       ),
@@ -144,10 +140,7 @@ class _CrossedPathsScreenState extends ConsumerState<CrossedPathsScreen> {
           const SizedBox(height: 16),
           Text('NO CROSSED PATHS YET', style: VibeTextStyles.headlineSm),
           const SizedBox(height: 8),
-          Text(
-            'Go out and explore!',
-            style: VibeTextStyles.bodySm,
-          ),
+          Text('Go out and explore!', style: VibeTextStyles.bodySm),
         ],
       ),
     );
@@ -177,10 +170,7 @@ class _RevealedEncounterCard extends StatelessWidget {
               children: [
                 Text(encounter.name, style: VibeTextStyles.titleLg),
                 if (encounter.age != null)
-                  Text(
-                    '${encounter.age}',
-                    style: VibeTextStyles.bodySm,
-                  ),
+                  Text('${encounter.age}', style: VibeTextStyles.bodySm),
                 Text(
                   'CROSSED PATHS ${DateFormatter.relativeTime(encounter.createdAt).toUpperCase()}',
                   style: VibeTextStyles.labelSm,
@@ -190,26 +180,18 @@ class _RevealedEncounterCard extends StatelessWidget {
           ),
           if (encounter.matched)
             Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: VibeColors.accentHighlight,
                 border: Border.all(color: VibeColors.ink, width: 2),
                 borderRadius: BorderRadius.zero,
               ),
-              child: Text(
-                'MATCHED',
-                style: VibeTextStyles.labelMd,
-              ),
+              child: Text('MATCHED', style: VibeTextStyles.labelMd),
             )
           else
             SizedBox(
               height: 32,
-              child: VibeButton(
-                label: 'SAY HI',
-                height: 32,
-                onPressed: () {},
-              ),
+              child: VibeButton(label: 'SAY HI', height: 32, onPressed: () {}),
             ),
         ],
       ),
@@ -232,10 +214,7 @@ class _UnrevealedEncounterCard extends StatelessWidget {
       child: VibeCard(
         child: Row(
           children: [
-            VibeAvatar(
-              size: VibeAvatarSize.medium,
-              initials: '?',
-            ),
+            VibeAvatar(size: VibeAvatarSize.medium, initials: '?'),
             const SizedBox(width: 16),
             Expanded(
               child: Column(

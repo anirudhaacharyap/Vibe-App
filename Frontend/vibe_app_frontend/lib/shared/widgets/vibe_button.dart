@@ -90,8 +90,7 @@ class _VibeButtonState extends State<VibeButton> {
               setState(() => _isPressed = false);
               widget.onPressed?.call();
             },
-      onTapCancel:
-          isDisabled ? null : () => setState(() => _isPressed = false),
+      onTapCancel: isDisabled ? null : () => setState(() => _isPressed = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 80),
         curve: Curves.easeOut,
@@ -102,10 +101,7 @@ class _VibeButtonState extends State<VibeButton> {
           color: isDisabled
               ? _backgroundColor.withOpacity(0.5)
               : _backgroundColor,
-          border: Border.all(
-            color: VibeColors.ink,
-            width: _borderWidth,
-          ),
+          border: Border.all(color: VibeColors.ink, width: _borderWidth),
           borderRadius: BorderRadius.zero,
           boxShadow: isDisabled ? null : _shadow,
         ),
@@ -124,11 +120,7 @@ class _VibeButtonState extends State<VibeButton> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (widget.icon != null) ...[
-                      Icon(
-                        widget.icon,
-                        color: _textColor,
-                        size: 20,
-                      ),
+                      Icon(widget.icon, color: _textColor, size: 20),
                       const SizedBox(width: 8),
                     ],
                     Text(

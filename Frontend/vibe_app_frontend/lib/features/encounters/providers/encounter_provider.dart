@@ -25,12 +25,11 @@ class EncounterState {
     List<EncounterModel>? encounters,
     bool? isLoading,
     String? error,
-  }) =>
-      EncounterState(
-        encounters: encounters ?? this.encounters,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => EncounterState(
+    encounters: encounters ?? this.encounters,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 /// Encounter notifier.
@@ -56,6 +55,6 @@ class EncounterNotifier extends StateNotifier<EncounterState> {
 /// Encounter provider.
 final encounterProvider =
     StateNotifierProvider<EncounterNotifier, EncounterState>((ref) {
-  final repo = ref.read(encounterRepositoryProvider);
-  return EncounterNotifier(repo);
-});
+      final repo = ref.read(encounterRepositoryProvider);
+      return EncounterNotifier(repo);
+    });

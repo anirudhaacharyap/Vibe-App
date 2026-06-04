@@ -9,10 +9,7 @@ class FeedRepository {
   FeedRepository(this._client);
 
   /// Fetch feed cards (nearby users ranked by music similarity).
-  Future<List<FeedCardModel>> getFeed({
-    double? lat,
-    double? lng,
-  }) async {
+  Future<List<FeedCardModel>> getFeed({double? lat, double? lng}) async {
     final response = await _client.get(
       ApiConstants.feed,
       queryParameters: {
@@ -33,10 +30,7 @@ class FeedRepository {
   }) async {
     final response = await _client.post(
       ApiConstants.swipe,
-      data: {
-        'swipedId': swipedId,
-        'direction': direction,
-      },
+      data: {'swipedId': swipedId, 'direction': direction},
     );
     return response.data;
   }

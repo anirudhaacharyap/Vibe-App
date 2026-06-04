@@ -15,11 +15,7 @@ class ChatScreen extends ConsumerStatefulWidget {
   final String matchId;
   final String matchName;
 
-  const ChatScreen({
-    super.key,
-    required this.matchId,
-    required this.matchName,
-  });
+  const ChatScreen({super.key, required this.matchId, required this.matchName});
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -35,8 +31,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      _currentUserId =
-          await ref.read(secureStorageProvider).getUserId();
+      _currentUserId = await ref.read(secureStorageProvider).getUserId();
       ref.read(chatProvider.notifier).openChat(widget.matchId);
     });
   }
@@ -88,7 +83,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               child: chatState.isLoading
                   ? const Center(
                       child: CircularProgressIndicator(
-                          color: VibeColors.primary))
+                        color: VibeColors.primary,
+                      ),
+                    )
                   : _buildMessageList(chatState.messages),
             ),
 
@@ -115,9 +112,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
           child: Row(
             children: [
-              GestureDetector(
-                onTap: () => context.pop(),
-                child: const Icon(Icons.arrow_back, color: VibeColors.ink),
+              Semantics(
+                button: true,
+                label: 'Back',
+                child: GestureDetector(
+                  onTap: () => context.pop(),
+                  child: const Icon(Icons.arrow_back, color: VibeColors.ink),
+                ),
               ),
               const SizedBox(width: 12),
               VibeAvatar(
@@ -162,9 +163,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       duration: const Duration(milliseconds: 200),
       decoration: const BoxDecoration(
         color: VibeColors.accentVibe,
-        border: Border(
-          bottom: BorderSide(color: VibeColors.ink, width: 2),
-        ),
+        border: Border(bottom: BorderSide(color: VibeColors.ink, width: 2)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -177,9 +176,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               style: VibeTextStyles.labelMd,
             ),
           ),
-          GestureDetector(
-            onTap: () => setState(() => _showMusicBanner = false),
-            child: const Icon(Icons.close, color: VibeColors.ink, size: 16),
+          Semantics(
+            button: true,
+            label: 'Close music banner',
+            child: GestureDetector(
+              onTap: () => setState(() => _showMusicBanner = false),
+              child: const Icon(Icons.close, color: VibeColors.ink, size: 16),
+            ),
           ),
         ],
       ),
@@ -212,16 +215,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         // Date separator
         Widget? dateSeparator;
         if (index == 0 ||
-            !_isSameDay(
-              messages[index].sentAt,
-              messages[index - 1].sentAt,
-            )) {
+            !_isSameDay(messages[index].sentAt, messages[index - 1].sentAt)) {
           dateSeparator = Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 4),
+                  horizontal: 12,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: VibeColors.surfaceContainer,
                   border: Border.all(color: VibeColors.ink, width: 1),
@@ -239,10 +241,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         return Column(
           children: [
             if (dateSeparator != null) dateSeparator,
-            _MessageBubble(
-              message: message,
-              isSent: isSent,
-            ),
+            _MessageBubble(message: message, isSent: isSent),
           ],
         );
       },
@@ -258,9 +257,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return Container(
       decoration: const BoxDecoration(
         color: VibeColors.surfaceLowest,
-        border: Border(
-          top: BorderSide(color: VibeColors.ink, width: 2),
-        ),
+        border: Border(top: BorderSide(color: VibeColors.ink, width: 2)),
       ),
       padding: const EdgeInsets.all(12),
       child: Row(
@@ -282,27 +279,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 10),
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                 ),
                 onSubmitted: (_) => _sendMessage(),
               ),
             ),
           ),
           const SizedBox(width: 8),
-          GestureDetector(
-            onTap: _sendMessage,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: VibeColors.primary,
-                border: Border.all(color: VibeColors.ink, width: 2),
-                borderRadius: BorderRadius.zero,
-              ),
-              child: const Icon(
-                Icons.arrow_upward,
-                color: Colors.white,
-                size: 24,
+          Semantics(
+            button: true,
+            label: 'Send message',
+            child: GestureDetector(
+              onTap: _sendMessage,
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: VibeColors.primary,
+                  border: Border.all(color: VibeColors.ink, width: 2),
+                  borderRadius: BorderRadius.zero,
+                ),
+                child: const Icon(
+                  Icons.arrow_upward,
+                  color: Colors.white,
+                  size: 24,
+                ),
               ),
             ),
           ),

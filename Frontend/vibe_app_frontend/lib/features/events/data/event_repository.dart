@@ -21,11 +21,8 @@ class EventRepository {
 
   /// Get members of an event room.
   Future<List<EventMember>> getEventMembers(String eventId) async {
-    final response =
-        await _client.get(ApiConstants.eventMembers(eventId));
-    return (response.data as List)
-        .map((e) => EventMember.fromJson(e))
-        .toList();
+    final response = await _client.get(ApiConstants.eventMembers(eventId));
+    return (response.data as List).map((e) => EventMember.fromJson(e)).toList();
   }
 
   /// Swipe on someone in the event room.
@@ -36,10 +33,7 @@ class EventRepository {
   }) async {
     final response = await _client.post(
       ApiConstants.eventSwipe(eventId),
-      data: {
-        'swipedId': swipedId,
-        'direction': direction,
-      },
+      data: {'swipedId': swipedId, 'direction': direction},
     );
     return response.data;
   }

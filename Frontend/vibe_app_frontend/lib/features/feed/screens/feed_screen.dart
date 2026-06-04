@@ -11,7 +11,6 @@ import '../../../shared/widgets/distance_chip.dart';
 import '../models/feed_card_model.dart';
 import '../providers/feed_provider.dart';
 
-
 /// Feed screen — core swipe card stack.
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
@@ -47,21 +46,24 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     if (previousIndex >= cards.length) return;
     final card = cards[previousIndex];
 
-    final swipeDirection =
-        direction == CardSwiperDirection.right ? 'like' : 'pass';
+    final swipeDirection = direction == CardSwiperDirection.right
+        ? 'like'
+        : 'pass';
 
-    final result = await ref.read(feedProvider.notifier).swipe(
-          swipedId: card.userId,
-          direction: swipeDirection,
-        );
+    final result = await ref
+        .read(feedProvider.notifier)
+        .swipe(swipedId: card.userId, direction: swipeDirection);
 
     // If matched, show overlay
     if (result != null && result['matched'] == true && mounted) {
-      context.push('/match-overlay', extra: {
-        'matchName': card.name,
-        'matchImageUrl': card.profileImageUrl,
-        'musicScore': card.musicScore,
-      });
+      context.push(
+        '/match-overlay',
+        extra: {
+          'matchName': card.name,
+          'matchImageUrl': card.profileImageUrl,
+          'musicScore': card.musicScore,
+        },
+      );
     }
   }
 
@@ -88,8 +90,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                       ),
                     )
                   : feedState.cards.isEmpty
-                      ? _buildEmptyState()
-                      : _buildSwipeStack(feedState.cards, screenWidth, screenHeight),
+                  ? _buildEmptyState()
+                  : _buildSwipeStack(
+                      feedState.cards,
+                      screenWidth,
+                      screenHeight,
+                    ),
             ),
 
             // Action buttons
@@ -110,9 +116,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: const BoxDecoration(
         color: VibeColors.background,
-        border: Border(
-          bottom: BorderSide(color: VibeColors.ink, width: 2),
-        ),
+        border: Border(bottom: BorderSide(color: VibeColors.ink, width: 2)),
       ),
       child: Row(
         children: [
@@ -141,10 +145,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          const VibeAvatar(
-            size: VibeAvatarSize.small,
-            initials: 'ME',
-          ),
+          const VibeAvatar(size: VibeAvatarSize.small, initials: 'ME'),
         ],
       ),
     );
@@ -195,11 +196,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               borderRadius: BorderRadius.zero,
               boxShadow: VibeShadows.subtle,
             ),
-            child: const Icon(
-              Icons.close,
-              color: VibeColors.error,
-              size: 24,
-            ),
+            child: const Icon(Icons.close, color: VibeColors.error, size: 24),
           ),
         ),
 
@@ -217,11 +214,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               borderRadius: BorderRadius.zero,
               boxShadow: VibeShadows.subtle,
             ),
-            child: const Icon(
-              Icons.star,
-              color: VibeColors.ink,
-              size: 20,
-            ),
+            child: const Icon(Icons.star, color: VibeColors.ink, size: 20),
           ),
         ),
 
@@ -239,11 +232,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               borderRadius: BorderRadius.zero,
               boxShadow: VibeShadows.primary,
             ),
-            child: const Icon(
-              Icons.favorite,
-              color: Colors.white,
-              size: 28,
-            ),
+            child: const Icon(Icons.favorite, color: Colors.white, size: 28),
           ),
         ),
       ],
@@ -292,10 +281,7 @@ class _FeedCardWidget extends StatelessWidget {
   final FeedCardModel card;
   final double swipeProgress;
 
-  const _FeedCardWidget({
-    required this.card,
-    this.swipeProgress = 0,
-  });
+  const _FeedCardWidget({required this.card, this.swipeProgress = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -324,10 +310,7 @@ class _FeedCardWidget extends StatelessWidget {
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [
-                            VibeColors.accentVibe,
-                            VibeColors.primary,
-                          ],
+                          colors: [VibeColors.accentVibe, VibeColors.primary],
                         ),
                       ),
                       child: Center(
@@ -380,7 +363,8 @@ class _FeedCardWidget extends StatelessWidget {
                             children: [
                               DistanceChip(
                                 distance: DistanceFormatter.formatKm(
-                                    card.distanceKm),
+                                  card.distanceKm,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               MusicScoreChip(score: card.musicScore),
@@ -397,11 +381,12 @@ class _FeedCardWidget extends StatelessWidget {
                         right: 12,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: VibeColors.primary,
-                            border: Border.all(
-                                color: VibeColors.ink, width: 2),
+                            border: Border.all(color: VibeColors.ink, width: 2),
                             borderRadius: BorderRadius.zero,
                           ),
                           child: Text(
@@ -448,11 +433,15 @@ class _FeedCardWidget extends StatelessWidget {
                             itemBuilder: (context, index) {
                               return Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
                                   color: VibeColors.surfaceContainer,
                                   border: Border.all(
-                                      color: VibeColors.ink, width: 2),
+                                    color: VibeColors.ink,
+                                    width: 2,
+                                  ),
                                   borderRadius: BorderRadius.zero,
                                 ),
                                 child: Text(
@@ -484,7 +473,9 @@ class _FeedCardWidget extends StatelessWidget {
                     angle: -0.26, // -15 degrees
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 8),
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         border: Border.all(
                           color: const Color(0xFF4CAF50),
@@ -515,12 +506,11 @@ class _FeedCardWidget extends StatelessWidget {
                     angle: 0.26, // 15 degrees
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 8),
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
-                        border: Border.all(
-                          color: VibeColors.error,
-                          width: 4,
-                        ),
+                        border: Border.all(color: VibeColors.error, width: 4),
                         borderRadius: BorderRadius.zero,
                       ),
                       child: Text(

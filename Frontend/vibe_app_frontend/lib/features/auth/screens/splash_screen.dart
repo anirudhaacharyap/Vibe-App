@@ -31,9 +31,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     });
 
     _barAnimations = _barControllers.map((controller) {
-      return Tween<double>(begin: 8, end: 32).animate(
-        CurvedAnimation(parent: controller, curve: Curves.easeInOut),
-      );
+      return Tween<double>(
+        begin: 8,
+        end: 32,
+      ).animate(CurvedAnimation(parent: controller, curve: Curves.easeInOut));
     }).toList();
 
     // Stagger animation starts
