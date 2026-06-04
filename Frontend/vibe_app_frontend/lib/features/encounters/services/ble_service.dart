@@ -45,7 +45,9 @@ class BleService {
         _performScan();
       });
 
-      print('📶 BLE service started — scanning every ${AppConstants.bleScanInterval.inMinutes}min');
+      print(
+        '📶 BLE service started — scanning every ${AppConstants.bleScanInterval.inMinutes}min',
+      );
     } catch (e) {
       print('⚠️ BLE service failed to start: $e');
       // Graceful degradation — GPS remains the primary method
@@ -58,9 +60,7 @@ class BleService {
       final foundIds = <String>[];
 
       // Start scan
-      await FlutterBluePlus.startScan(
-        timeout: AppConstants.bleScanTimeout,
-      );
+      await FlutterBluePlus.startScan(timeout: AppConstants.bleScanTimeout);
 
       // Listen for results
       final subscription = FlutterBluePlus.scanResults.listen((results) {
@@ -78,7 +78,9 @@ class BleService {
       });
 
       // Wait for scan to complete
-      await Future.delayed(AppConstants.bleScanTimeout + const Duration(seconds: 1));
+      await Future.delayed(
+        AppConstants.bleScanTimeout + const Duration(seconds: 1),
+      );
       subscription.cancel();
 
       if (foundIds.isNotEmpty) {

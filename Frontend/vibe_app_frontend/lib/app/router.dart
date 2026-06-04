@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-
 import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/onboarding_screen.dart';
 import '../features/auth/screens/auth_screen.dart';
@@ -16,16 +15,12 @@ import '../features/profile/screens/profile_screen.dart';
 import '../features/profile/screens/music_profile_screen.dart';
 import '../shared/widgets/bottom_nav_bar.dart';
 
-
 /// Shell wrapper that adds BottomNavBar to main tabs.
 class _ShellScreen extends StatelessWidget {
   final Widget child;
   final int currentIndex;
 
-  const _ShellScreen({
-    required this.child,
-    required this.currentIndex,
-  });
+  const _ShellScreen({required this.child, required this.currentIndex});
 
   @override
   Widget build(BuildContext context) {
@@ -68,10 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
       ),
-      GoRoute(
-        path: '/auth',
-        builder: (context, state) => const AuthScreen(),
-      ),
+      GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
 
       // ─── Main app shell with bottom nav ───────────
       ShellRoute(
@@ -90,10 +82,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             index = 3;
           }
 
-          return _ShellScreen(
-            currentIndex: index,
-            child: child,
-          );
+          return _ShellScreen(currentIndex: index, child: child);
         },
         routes: [
           GoRoute(
@@ -124,12 +113,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/matches/:matchId/chat',
         builder: (context, state) {
           final matchId = state.pathParameters['matchId']!;
-          final matchName =
-              state.uri.queryParameters['name'] ?? 'Chat';
-          return ChatScreen(
-            matchId: matchId,
-            matchName: matchName,
-          );
+          final matchName = state.uri.queryParameters['name'] ?? 'Chat';
+          return ChatScreen(matchId: matchId, matchName: matchName);
         },
       ),
       GoRoute(

@@ -32,8 +32,7 @@ class EncounterModel {
       age: json['age'],
       profileImageUrl: json['profileImageUrl'],
       revealed: json['revealed'] ?? false,
-      createdAt:
-          DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
+      createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
       revealAt: json['revealAt'] != null
           ? DateTime.tryParse(json['revealAt'])
           : null,

@@ -25,12 +25,11 @@ class MatchState {
     List<MatchModel>? matches,
     bool? isLoading,
     String? error,
-  }) =>
-      MatchState(
-        matches: matches ?? this.matches,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => MatchState(
+    matches: matches ?? this.matches,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 /// Match notifier.
@@ -51,8 +50,7 @@ class MatchNotifier extends StateNotifier<MatchState> {
 }
 
 /// Match provider.
-final matchProvider =
-    StateNotifierProvider<MatchNotifier, MatchState>((ref) {
+final matchProvider = StateNotifierProvider<MatchNotifier, MatchState>((ref) {
   final repo = ref.read(matchRepositoryProvider);
   return MatchNotifier(repo);
 });

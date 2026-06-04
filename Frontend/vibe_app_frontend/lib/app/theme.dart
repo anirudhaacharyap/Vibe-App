@@ -62,47 +62,27 @@ class VibeShadows {
 
   /// 6px — high-impact (main feed card, hero elements)
   static List<BoxShadow> primary = const [
-    BoxShadow(
-      color: VibeColors.ink,
-      offset: Offset(6, 6),
-      blurRadius: 0,
-    ),
+    BoxShadow(color: VibeColors.ink, offset: Offset(6, 6), blurRadius: 0),
   ];
 
   /// 4px — standard (buttons, cards)
   static List<BoxShadow> card = const [
-    BoxShadow(
-      color: VibeColors.ink,
-      offset: Offset(4, 4),
-      blurRadius: 0,
-    ),
+    BoxShadow(color: VibeColors.ink, offset: Offset(4, 4), blurRadius: 0),
   ];
 
   /// 3px — subtle (chips, small elements)
   static List<BoxShadow> subtle = const [
-    BoxShadow(
-      color: VibeColors.ink,
-      offset: Offset(3, 3),
-      blurRadius: 0,
-    ),
+    BoxShadow(color: VibeColors.ink, offset: Offset(3, 3), blurRadius: 0),
   ];
 
   /// 2px — pressed state / input focus / message bubbles
   static List<BoxShadow> pressed = const [
-    BoxShadow(
-      color: VibeColors.ink,
-      offset: Offset(2, 2),
-      blurRadius: 0,
-    ),
+    BoxShadow(color: VibeColors.ink, offset: Offset(2, 2), blurRadius: 0),
   ];
 
   /// Focus shadow in primary color for inputs
   static List<BoxShadow> inputFocus = const [
-    BoxShadow(
-      color: VibeColors.primary,
-      offset: Offset(2, 2),
-      blurRadius: 0,
-    ),
+    BoxShadow(color: VibeColors.primary, offset: Offset(2, 2), blurRadius: 0),
   ];
 }
 
@@ -220,15 +200,9 @@ class VibeBorders {
   static const double thin = 2.0;
   static const double thick = 3.0;
 
-  static Border standard = Border.all(
-    color: VibeColors.ink,
-    width: thin,
-  );
+  static Border standard = Border.all(color: VibeColors.ink, width: thin);
 
-  static Border heavy = Border.all(
-    color: VibeColors.ink,
-    width: thick,
-  );
+  static Border heavy = Border.all(color: VibeColors.ink, width: thick);
 }
 
 // -----------------------------------------------------------
@@ -285,30 +259,20 @@ ThemeData vibeTheme() {
       ),
     ),
     cardTheme: const CardThemeData(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       elevation: 0,
     ),
     chipTheme: const ChipThemeData(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
     ),
     dialogTheme: const DialogThemeData(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
     ),
     snackBarTheme: const SnackBarThemeData(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
     ),
   );
 }

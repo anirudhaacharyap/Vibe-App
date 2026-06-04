@@ -32,8 +32,9 @@ class _VibeCardState extends State<VibeCard> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTapDown:
-          widget.onTap != null ? (_) => setState(() => _isPressed = true) : null,
+      onTapDown: widget.onTap != null
+          ? (_) => setState(() => _isPressed = true)
+          : null,
       onTapUp: widget.onTap != null
           ? (_) {
               setState(() => _isPressed = false);

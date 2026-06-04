@@ -46,7 +46,9 @@ class GpsService with WidgetsBindingObserver {
       _sendGpsPing();
     });
 
-    print('📍 GPS service started — pinging every ${AppConstants.gpsPingInterval.inMinutes}min');
+    print(
+      '📍 GPS service started — pinging every ${AppConstants.gpsPingInterval.inMinutes}min',
+    );
   }
 
   /// Stop pinging.
@@ -65,10 +67,7 @@ class GpsService with WidgetsBindingObserver {
         desiredAccuracy: LocationAccuracy.high,
       );
 
-      await _encounterRepo.sendGpsPing(
-        position.latitude,
-        position.longitude,
-      );
+      await _encounterRepo.sendGpsPing(position.latitude, position.longitude);
 
       print('📍 GPS ping sent: ${position.latitude}, ${position.longitude}');
     } catch (e) {

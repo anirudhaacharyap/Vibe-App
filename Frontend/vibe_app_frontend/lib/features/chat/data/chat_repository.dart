@@ -24,11 +24,7 @@ class ChatRepository {
   }) async {
     await _client.post(
       ApiConstants.chatSend,
-      data: {
-        'matchId': matchId,
-        'senderId': senderId,
-        'content': content,
-      },
+      data: {'matchId': matchId, 'senderId': senderId, 'content': content},
     );
   }
 }

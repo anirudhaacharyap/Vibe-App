@@ -24,10 +24,7 @@ class ProfileRepository {
 
   /// Register FCM device token.
   Future<void> registerFcmToken(String token) async {
-    await _client.put(
-      ApiConstants.profileFcmToken,
-      data: {'token': token},
-    );
+    await _client.put(ApiConstants.profileFcmToken, data: {'token': token});
   }
 
   /// Get Spotify OAuth URL.
