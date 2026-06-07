@@ -1,0 +1,4 @@
+## 2026-06-07 - Hardcoded JWT Secret & Information Leakage
+**Vulnerability:** The application uses a hardcoded JWT secret in `application.yaml` and has `server.error.include-message` and `server.error.include-binding-errors` set to `always`.
+**Learning:** Hardcoded secrets and exposing error details pose significant security risks, especially if the code or configuration is exposed. Environment variables with fallbacks should be used for secrets. Error details should be hidden in production environments to avoid leaking internal system details to potential attackers.
+**Prevention:** Always use environment variable substitution with defaults for secrets (e.g., `${JWT_SECRET:fallback}`) in Spring Boot configurations. Set `server.error.include-message` and `server.error.include-binding-errors` to `never` in production or default configurations.
