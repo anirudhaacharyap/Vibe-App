@@ -16,6 +16,8 @@ public interface EventRoomMemberRepository extends JpaRepository<EventRoomMember
 
     List<EventRoomMember> findByEventRoomId(UUID eventRoomId);
 
+    List<EventRoomMember> findByEventRoomIdAndUserIdIn(UUID eventRoomId, List<UUID> userIds);
+
     boolean existsByEventRoomIdAndUserId(UUID eventRoomId, UUID userId);
 
     /**
