@@ -1,0 +1,4 @@
+## 2024-06-09 - Fix Hardcoded DB Password in ML-Service
+**Vulnerability:** A PostgreSQL password ("localdev") was hardcoded into the `ml-service/kafka/music_consumer.py` codebase under the `DB_CONFIG` dictionary. This exposes database access credentials in source control.
+**Learning:** Configurations for database connections were hardcoded directly in Python dictionaries because there wasn't a standard configuration file or an assumption that dev credentials wouldn't be sensitive. This highlights a gap where environment variables or dotenv files should be used universally.
+**Prevention:** Always use environment variables (e.g., `os.environ.get("DB_PASSWORD", "localdev")`) to inject database configurations, and use tools like `python-dotenv` loaded at the entry point (`main.py`) to handle configuration injection for local development securely.
