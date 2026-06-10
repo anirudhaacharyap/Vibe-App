@@ -1,0 +1,3 @@
+## 2024-06-10 - Flutter GestureDetector Needs Manual Semantics
+**Learning:** Custom icon-only interactive widgets (such as those using `GestureDetector`) require manual wrapping with `Semantics(button: true, label: '...')` to ensure they are properly announced and accessible to screen readers. Flutter's raw interactable widgets don't implicitly convey intent to accessibility tools.
+**Action:** Always verify if `GestureDetector` or similar raw pointer handlers are used for icon-only buttons. Ensure they are either replaced by `IconButton` with a `tooltip`/`semanticLabel` or wrapped properly in a `Semantics` widget.
