@@ -104,11 +104,18 @@ public class FeedService {
             myVector = defaultVector();
         }
 
+        // Batched DB fetch
+        if (nearbyUsers.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<UUID> nearbyUserIds = nearbyUsers.stream().map(User::getId).collect(Collectors.toList());
+        Map<UUID, MusicProfile> theirProfiles = musicProfileRepository.findByUserIdIn(nearbyUserIds).stream()
+                .collect(Collectors.toMap(MusicProfile::getUserId, p -> p));
+
         List<List<Float>> theirVectors = nearbyUsers.stream()
                 .map(u -> {
-                    Optional<MusicProfile> mp = musicProfileRepository.findByUserId(u.getId());
-                    return mp.map(p -> parseVector(p.getMusicVectorJson()))
-                            .orElse(defaultVector());
+                    MusicProfile mp = theirProfiles.get(u.getId());
+                    return mp != null ? parseVector(mp.getMusicVectorJson()) : defaultVector();
                 })
                 .collect(Collectors.toList());
 
