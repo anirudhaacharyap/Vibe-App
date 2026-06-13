@@ -48,7 +48,7 @@ spring:
     # The username and password must match what you set in
     # docker-compose.yml under POSTGRES_USER / POSTGRES_PASSWORD.
     username: vibe
-    password: localdev
+    password: ${DB_PASSWORD:localdev}
 
     # The JDBC driver class. Spring can auto-detect this from
     # the URL, but being explicit avoids surprises.
