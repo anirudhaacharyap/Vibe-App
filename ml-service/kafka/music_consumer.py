@@ -1,5 +1,6 @@
 import logging
 import json
+import os
 import threading
 import psycopg2
 import grpc
@@ -10,14 +11,14 @@ logger = logging.getLogger(__name__)
 
 # Database connection parameters — matches docker-compose.yml
 DB_CONFIG = {
-    "host": "host.docker.internal",   # Reaches host machine from inside Docker
-    "port": 5433,
-    "database": "vibeapp",
-    "user": "vibe",
-    "password": "localdev"
+    "host": os.getenv("DB_HOST", "host.docker.internal"),   # Reaches host machine from inside Docker
+    "port": int(os.getenv("DB_PORT", 5433)),
+    "database": os.getenv("DB_NAME", "vibeapp"),
+    "user": os.getenv("DB_USER", "vibe"),
+    "password": os.getenv("DB_PASSWORD", "localdev")
 }
 
-KAFKA_BOOTSTRAP = "host.docker.internal:9092"
+KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "host.docker.internal:9092")
 
 
 def _consume_loop():
