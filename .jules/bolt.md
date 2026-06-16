@@ -1,0 +1,3 @@
+## 2024-05-15 - [Java Lambda Local Variables]
+**Learning:** When refactoring N+1 queries into bulk queries using Maps for O(1) lookups inside lambdas (like streams), ensure the Map variable is declared `final` (or effectively final) if the initialization branches (like `if (!ids.isEmpty())`). Otherwise, Java compilation will fail with "local variables referenced from a lambda expression must be final or effectively final".
+**Action:** Always initialize collection variables declared outside lambdas directly or mark them as `final` and initialize them in all conditional branches before they are accessed inside a `.map()` or `.filter()` lambda.
