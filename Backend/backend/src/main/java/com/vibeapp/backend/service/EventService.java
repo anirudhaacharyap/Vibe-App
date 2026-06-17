@@ -20,6 +20,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.stream.Collectors;
+import com.vibeapp.backend.model.Match;
 
 /**
  * EventService — Core business logic for Event Mode.
@@ -142,16 +147,27 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
-        for (EventRoomMember m : allMembers) {
-            if (m.getUserId().equals(userId)) continue; // Skip self
+        List<UUID> memberIds = allMembers.stream()
+                .map(EventRoomMember::getUserId)
+                .filter(id -> !id.equals(userId))
+                .collect(Collectors.toList());
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
-                memberDtos.add(new EventMemberDto(
-                        u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
-                ));
+        if (!memberIds.isEmpty()) {
+            Map<UUID, User> userMap = userRepository.findAllByIdIn(memberIds).stream()
+                    .collect(Collectors.toMap(User::getId, u -> u));
+
+            Set<UUID> matchedUserIds = matchRepository.findMatchesWithUsers(userId, memberIds).stream()
+                    .map(m -> m.getUserAId().equals(userId) ? m.getUserBId() : m.getUserAId())
+                    .collect(Collectors.toSet());
+
+            for (UUID mId : memberIds) {
+                User u = userMap.get(mId);
+                if (u != null) {
+                    boolean matched = matchedUserIds.contains(u.getId());
+                    memberDtos.add(new EventMemberDto(
+                            u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
+                    ));
+                }
             }
         }
 
