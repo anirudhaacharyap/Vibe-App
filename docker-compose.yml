@@ -63,7 +63,7 @@ services:
       # POSTGRES_PASSWORD — password for the above user.
       # In production you would use Docker secrets, but
       # for local dev a simple string is fine.
-      POSTGRES_PASSWORD: localdev
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-localdev}
 
     # "ports" maps a port on YOUR machine (the host) to a
     # port INSIDE the container.
