@@ -129,6 +129,16 @@ public class FeedService {
 
         // Step 6: Build feed cards with real music scores + event boost
         List<FeedCardDto> feedCards = new ArrayList<>();
+
+        // ⚡ Bolt Optimization: Batch fetch event room memberships to avoid N+1 queries in the loop
+        final java.util.Set<UUID> eventRoomMemberIds = new java.util.HashSet<>();
+        if (myEventRoomId != null && !nearbyUsers.isEmpty()) {
+            List<EventRoomMember> eventMembers = eventRoomMemberRepository.findByEventRoomId(myEventRoomId);
+            for (EventRoomMember member : eventMembers) {
+                eventRoomMemberIds.add(member.getUserId());
+            }
+        }
+
         for (int i = 0; i < nearbyUsers.size(); i++) {
             double musicScore = musicScores.size() > i
                     ? musicScores.get(i) : 0.5;
@@ -138,8 +148,7 @@ public class FeedService {
 
             // Boost score if both users are in the same event room
             if (myEventRoomId != null) {
-                boolean inSameEvent = eventRoomMemberRepository
-                        .existsByEventRoomIdAndUserId(myEventRoomId, nearbyUsers.get(i).getId());
+                boolean inSameEvent = eventRoomMemberIds.contains(nearbyUsers.get(i).getId());
                 if (inSameEvent) {
                     card.setInSameEvent(true);
                     card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
