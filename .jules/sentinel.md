@@ -1,0 +1,4 @@
+## 2024-06-19 - Ensure JSON Error Responses Prevent NullPointerExceptions in Maps
+**Vulnerability:** Returning plain text error strings can lead to improper content-type interpretation (potential MIME-sniffing XSS), but directly wrapping `e.getMessage()` in `Map.of()` introduced a `NullPointerException` risk if the caught `RuntimeException` lacks a message.
+**Learning:** In modern Java (9+), `Map.of()` strictly forbids null keys and values. Wrapping caught exceptions without null-checks causes the error handler itself to crash, masking the original error.
+**Prevention:** Always null-check exception messages when constructing immutable collections or Maps. Use a safe fallback (e.g., `e.getMessage() != null ? e.getMessage() : "An unexpected error occurred"`) to maintain application stability and prevent unexpected information leakage.
