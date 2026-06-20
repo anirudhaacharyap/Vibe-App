@@ -104,11 +104,18 @@ public class FeedService {
             myVector = defaultVector();
         }
 
+        // OPTIMIZATION: Prevent N+1 query by batch fetching music profiles
+        List<UUID> nearbyUserIds = nearbyUsers.stream().map(User::getId).collect(Collectors.toList());
+        Map<UUID, MusicProfile> profilesByUserId = new HashMap<>();
+        if (!nearbyUserIds.isEmpty()) {
+            musicProfileRepository.findByUserIdIn(nearbyUserIds)
+                .forEach(profile -> profilesByUserId.put(profile.getUserId(), profile));
+        }
+
         List<List<Float>> theirVectors = nearbyUsers.stream()
                 .map(u -> {
-                    Optional<MusicProfile> mp = musicProfileRepository.findByUserId(u.getId());
-                    return mp.map(p -> parseVector(p.getMusicVectorJson()))
-                            .orElse(defaultVector());
+                    MusicProfile mp = profilesByUserId.get(u.getId());
+                    return mp != null ? parseVector(mp.getMusicVectorJson()) : defaultVector();
                 })
                 .collect(Collectors.toList());
 
@@ -127,6 +134,12 @@ public class FeedService {
                 .findActiveRoomForUser(currentUserId, java.time.LocalDateTime.now());
         UUID myEventRoomId = myEventRoom.map(EventRoomMember::getEventRoomId).orElse(null);
 
+        // OPTIMIZATION: Prevent N+1 query by batch fetching event room members
+        final Set<UUID> myEventRoomMemberIds = myEventRoomId != null
+            ? eventRoomMemberRepository.findByEventRoomId(myEventRoomId)
+                .stream().map(EventRoomMember::getUserId).collect(Collectors.toSet())
+            : Collections.emptySet();
+
         // Step 6: Build feed cards with real music scores + event boost
         List<FeedCardDto> feedCards = new ArrayList<>();
         for (int i = 0; i < nearbyUsers.size(); i++) {
@@ -137,13 +150,9 @@ public class FeedService {
             );
 
             // Boost score if both users are in the same event room
-            if (myEventRoomId != null) {
-                boolean inSameEvent = eventRoomMemberRepository
-                        .existsByEventRoomIdAndUserId(myEventRoomId, nearbyUsers.get(i).getId());
-                if (inSameEvent) {
-                    card.setInSameEvent(true);
-                    card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
-                }
+            if (myEventRoomMemberIds.contains(nearbyUsers.get(i).getId())) {
+                card.setInSameEvent(true);
+                card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
             }
 
             feedCards.add(card);
