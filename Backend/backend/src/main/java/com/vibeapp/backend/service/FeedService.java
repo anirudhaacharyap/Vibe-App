@@ -104,11 +104,16 @@ public class FeedService {
             myVector = defaultVector();
         }
 
+        // ⚡ Bolt: Fix N+1 query by batch fetching music profiles
+        List<UUID> nearbyUserIds = nearbyUsers.stream().map(User::getId).collect(Collectors.toList());
+        final Map<UUID, MusicProfile> profileMap = nearbyUserIds.isEmpty() ? Collections.emptyMap() :
+            musicProfileRepository.findByUserIdIn(nearbyUserIds).stream()
+                .collect(Collectors.toMap(MusicProfile::getUserId, mp -> mp, (a, b) -> a));
+
         List<List<Float>> theirVectors = nearbyUsers.stream()
                 .map(u -> {
-                    Optional<MusicProfile> mp = musicProfileRepository.findByUserId(u.getId());
-                    return mp.map(p -> parseVector(p.getMusicVectorJson()))
-                            .orElse(defaultVector());
+                    MusicProfile mp = profileMap.get(u.getId());
+                    return mp != null ? parseVector(mp.getMusicVectorJson()) : defaultVector();
                 })
                 .collect(Collectors.toList());
 
@@ -127,6 +132,12 @@ public class FeedService {
                 .findActiveRoomForUser(currentUserId, java.time.LocalDateTime.now());
         UUID myEventRoomId = myEventRoom.map(EventRoomMember::getEventRoomId).orElse(null);
 
+        // ⚡ Bolt: Pre-fetch all members of the event room to avoid N+1 in the loop
+        final Set<UUID> usersInEventRoom = myEventRoomId != null ?
+            eventRoomMemberRepository.findByEventRoomId(myEventRoomId).stream()
+                .map(EventRoomMember::getUserId).collect(Collectors.toSet()) :
+            Collections.emptySet();
+
         // Step 6: Build feed cards with real music scores + event boost
         List<FeedCardDto> feedCards = new ArrayList<>();
         for (int i = 0; i < nearbyUsers.size(); i++) {
@@ -138,8 +149,8 @@ public class FeedService {
 
             // Boost score if both users are in the same event room
             if (myEventRoomId != null) {
-                boolean inSameEvent = eventRoomMemberRepository
-                        .existsByEventRoomIdAndUserId(myEventRoomId, nearbyUsers.get(i).getId());
+                // ⚡ Bolt: Fix N+1 query by using batched Set lookup from eventRoomMembers
+                boolean inSameEvent = usersInEventRoom.contains(nearbyUsers.get(i).getId());
                 if (inSameEvent) {
                     card.setInSameEvent(true);
                     card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
