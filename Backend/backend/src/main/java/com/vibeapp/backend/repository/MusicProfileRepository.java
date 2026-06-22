@@ -6,8 +6,11 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
+import java.util.Collection;
 
 @Repository
 public interface MusicProfileRepository extends JpaRepository<MusicProfile, UUID> {
     Optional<MusicProfile> findByUserId(UUID userId);
+    List<MusicProfile> findByUserIdIn(Collection<UUID> userIds);
 }
