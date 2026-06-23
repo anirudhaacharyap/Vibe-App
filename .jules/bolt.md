@@ -1,0 +1,3 @@
+## 2024-05-18 - Batch Data Fetching in FeedService
+**Learning:** Found N+1 query bottlenecks in `FeedService.java`. When building the swipe feed, `musicProfileRepository.findByUserId` and `eventRoomMemberRepository.existsByEventRoomIdAndUserId` were called sequentially within loops for every nearby user. This is a common performance anti-pattern.
+**Action:** Replaced sequential queries inside loops with batch fetching logic outside the loops. Utilized `findByUserIdIn` for music profiles and stored results in a `Map<UUID, MusicProfile>`, and batch fetched event room members using `findByEventRoomId` to create an `O(1)` lookup `Set<UUID>`, significantly decreasing database load and lowering API latency for feed generation.
