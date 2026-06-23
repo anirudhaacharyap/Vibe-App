@@ -71,7 +71,7 @@ public class SwipeController {
             // Return 400 Bad Request with the error message
             // (duplicate swipe, self-swipe, user not found)
             return ResponseEntity.badRequest()
-                .body(Map.of("error", e.getMessage()));
+                .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "Unknown error"));
         }
     }
 }
