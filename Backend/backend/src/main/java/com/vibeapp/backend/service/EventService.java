@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -142,13 +143,26 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
+        // BOOM ⚡ Optimized: Replaced N+1 queries with batch fetches and O(1) lookups
+        List<UUID> memberUserIds = allMembers.stream()
+                .map(EventRoomMember::getUserId)
+                .filter(id -> !id.equals(userId))
+                .toList();
+
+        Map<UUID, User> usersMap = userRepository.findAllById(memberUserIds).stream()
+                .collect(java.util.stream.Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+
+        List<com.vibeapp.backend.model.Match> userMatches = matchRepository.findAllByUserId(userId);
+        java.util.Set<UUID> matchedUserIds = userMatches.stream()
+                .map(match -> match.getUserAId().equals(userId) ? match.getUserBId() : match.getUserAId())
+                .collect(java.util.stream.Collectors.toSet());
+
         for (EventRoomMember m : allMembers) {
             if (m.getUserId().equals(userId)) continue; // Skip self
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
+            User u = usersMap.get(m.getUserId());
+            if (u != null) {
+                boolean matched = matchedUserIds.contains(u.getId());
                 memberDtos.add(new EventMemberDto(
                         u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
                 ));

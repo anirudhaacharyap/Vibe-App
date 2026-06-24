@@ -16,6 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.stream.Collectors;
 
 /**
@@ -104,11 +106,15 @@ public class FeedService {
             myVector = defaultVector();
         }
 
+        // BOOM ⚡ Optimized: Replaced N+1 query with batched fetch to improve performance by loading MusicProfiles for all nearby users at once.
+        List<UUID> nearbyUserIds = nearbyUsers.stream().map(User::getId).collect(Collectors.toList());
+        Map<UUID, MusicProfile> profileMap = musicProfileRepository.findByUserIdIn(nearbyUserIds).stream()
+                .collect(Collectors.toMap(MusicProfile::getUserId, p -> p, (a, b) -> a));
+
         List<List<Float>> theirVectors = nearbyUsers.stream()
                 .map(u -> {
-                    Optional<MusicProfile> mp = musicProfileRepository.findByUserId(u.getId());
-                    return mp.map(p -> parseVector(p.getMusicVectorJson()))
-                            .orElse(defaultVector());
+                    MusicProfile mp = profileMap.get(u.getId());
+                    return mp != null ? parseVector(mp.getMusicVectorJson()) : defaultVector();
                 })
                 .collect(Collectors.toList());
 
@@ -127,6 +133,15 @@ public class FeedService {
                 .findActiveRoomForUser(currentUserId, java.time.LocalDateTime.now());
         UUID myEventRoomId = myEventRoom.map(EventRoomMember::getEventRoomId).orElse(null);
 
+        // BOOM ⚡ Optimized: Batched check for event room members to avoid N+1 queries
+        Set<UUID> usersInSameEvent = new HashSet<>();
+        if (myEventRoomId != null) {
+            usersInSameEvent = eventRoomMemberRepository.findByEventRoomIdAndUserIdIn(myEventRoomId, nearbyUserIds)
+                    .stream()
+                    .map(EventRoomMember::getUserId)
+                    .collect(Collectors.toSet());
+        }
+
         // Step 6: Build feed cards with real music scores + event boost
         List<FeedCardDto> feedCards = new ArrayList<>();
         for (int i = 0; i < nearbyUsers.size(); i++) {
@@ -138,8 +153,7 @@ public class FeedService {
 
             // Boost score if both users are in the same event room
             if (myEventRoomId != null) {
-                boolean inSameEvent = eventRoomMemberRepository
-                        .existsByEventRoomIdAndUserId(myEventRoomId, nearbyUsers.get(i).getId());
+                boolean inSameEvent = usersInSameEvent.contains(nearbyUsers.get(i).getId());
                 if (inSameEvent) {
                     card.setInSameEvent(true);
                     card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
