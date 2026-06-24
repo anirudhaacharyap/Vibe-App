@@ -28,9 +28,7 @@ class VibeBottomNavBar extends StatelessWidget {
       height: 72,
       decoration: const BoxDecoration(
         color: VibeColors.surfaceLowest,
-        border: Border(
-          top: BorderSide(color: VibeColors.ink, width: 2),
-        ),
+        border: Border(top: BorderSide(color: VibeColors.ink, width: 2)),
       ),
       child: Row(
         children: List.generate(_items.length, (index) {
@@ -38,28 +36,33 @@ class VibeBottomNavBar extends StatelessWidget {
           final isActive = currentIndex == index;
 
           return Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onTap(index),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    item.icon,
-                    size: 24,
-                    color:
-                        isActive ? VibeColors.primary : VibeColors.outline,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.label,
-                    style: VibeTextStyles.labelSm.copyWith(
-                      fontSize: 10,
-                      color:
-                          isActive ? VibeColors.primary : VibeColors.outline,
+            child: Semantics(
+              button: true,
+              label: '${item.label} tab',
+              selected: isActive,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onTap(index),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      item.icon,
+                      size: 24,
+                      color: isActive ? VibeColors.primary : VibeColors.outline,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      item.label,
+                      style: VibeTextStyles.labelSm.copyWith(
+                        fontSize: 10,
+                        color: isActive
+                            ? VibeColors.primary
+                            : VibeColors.outline,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
