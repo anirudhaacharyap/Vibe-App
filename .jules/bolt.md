@@ -1,0 +1,3 @@
+## 2025-02-19 - FeedService N+1 Optimization
+**Learning:** When preventing N+1 queries inside loop iterations with batch data fetching (e.g. `findByEventRoomIdAndUserIdIn` instead of `existsByEventRoomIdAndUserId` or `findByEventRoomId`), carefully scope the batch query to the IDs of the records currently being iterated. Do not fetch entire unconstrained collections into memory (e.g., `findByEventRoomId` fetching thousands of members) as this can lead to massive memory bloat in high volume scenarios, negating the optimization.
+**Action:** Combine appropriately scoped batch fetch queries with O(1) memory structures (`Map` and `Set`) to guarantee safe performance scale.
