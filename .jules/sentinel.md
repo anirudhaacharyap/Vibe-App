@@ -1,0 +1,7 @@
+## 2025-06-26 - Prevent Information Leakage in API Controllers
+**Vulnerability:** Controller endpoints returned exception messages directly as plain strings in 400 Bad Request responses (e.g., `ResponseEntity.badRequest().body(e.getMessage())`), which violates standard API formatting (returning unstructured text instead of JSON) and could expose sensitive exception details depending on the thrown error.
+**Learning:** Returning plain string exception messages in HTTP responses exposes internal implementation details (Information Leakage). In Spring Boot with Java 9+, using `Map.of("error", e.getMessage())` requires checking for null, as `Map.of` strictly forbids null values and will throw a NullPointerException. Additionally, Spring Boot's application.yaml defaults error properties (`server.error.include-message` and `server.error.include-binding-errors`) to "always", further risking information leakage in generic error responses.
+**Prevention:**
+1. Always structure error responses as JSON objects (e.g., `{"error": "message"}`) to ensure consistent API consumption.
+2. Provide a default fallback string (e.g., "Unknown error") when converting potentially null exception messages in `Map.of`.
+3. Configure `server.error.include-message: never` and `server.error.include-binding-errors: never` in `application.yaml` to prevent Spring Boot's default error handler from leaking internal details.
