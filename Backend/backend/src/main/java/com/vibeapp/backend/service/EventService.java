@@ -18,6 +18,12 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import com.vibeapp.backend.model.Match;
+
+import java.util.Collections;
+import java.util.stream.Collectors;
+import java.util.Set;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -142,13 +148,30 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
+        List<UUID> memberUserIds = allMembers.stream()
+                .map(EventRoomMember::getUserId)
+                .filter(id -> !id.equals(userId))
+                .collect(Collectors.toList());
+
+        final Map<UUID, User> userMap;
+        if (!memberUserIds.isEmpty()) {
+            List<User> users = userRepository.findAllById(memberUserIds);
+            userMap = users.stream().collect(Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+        } else {
+            userMap = Collections.emptyMap();
+        }
+
+        List<Match> matches = matchRepository.findAllByUserId(userId);
+        Set<UUID> matchedUserIds = matches.stream()
+                .map((Match m) -> m.getUserAId().equals(userId) ? m.getUserBId() : m.getUserAId())
+                .collect(Collectors.toSet());
+
         for (EventRoomMember m : allMembers) {
             if (m.getUserId().equals(userId)) continue; // Skip self
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
+            User u = userMap.get(m.getUserId());
+            if (u != null) {
+                boolean matched = matchedUserIds.contains(u.getId());
                 memberDtos.add(new EventMemberDto(
                         u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
                 ));
