@@ -15,6 +15,7 @@ import java.util.UUID;
 public interface EventRoomMemberRepository extends JpaRepository<EventRoomMember, UUID> {
 
     List<EventRoomMember> findByEventRoomId(UUID eventRoomId);
+    List<EventRoomMember> findByEventRoomIdAndUserIdIn(UUID eventRoomId, List<UUID> userIds);
 
     boolean existsByEventRoomIdAndUserId(UUID eventRoomId, UUID userId);
 
