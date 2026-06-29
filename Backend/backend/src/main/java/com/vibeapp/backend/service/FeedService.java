@@ -17,6 +17,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 
 /**
  * Feed Service — Generates the swipe feed for a user.
@@ -104,11 +107,17 @@ public class FeedService {
             myVector = defaultVector();
         }
 
+        List<UUID> nearbyUserIds = nearbyUsers.stream().map(User::getId).collect(Collectors.toList());
+
+        // ⚡ Bolt: Replaced N+1 query by batch fetching music profiles into a Map for O(1) lookups
+        List<MusicProfile> nearbyProfiles = nearbyUserIds.isEmpty() ? new ArrayList<>() : musicProfileRepository.findByUserIdIn(nearbyUserIds);
+        final Map<UUID, MusicProfile> profileMap = nearbyProfiles.stream()
+                .collect(Collectors.toMap(MusicProfile::getUserId, p -> p, (a, b) -> a));
+
         List<List<Float>> theirVectors = nearbyUsers.stream()
                 .map(u -> {
-                    Optional<MusicProfile> mp = musicProfileRepository.findByUserId(u.getId());
-                    return mp.map(p -> parseVector(p.getMusicVectorJson()))
-                            .orElse(defaultVector());
+                    MusicProfile mp = profileMap.get(u.getId());
+                    return mp != null ? parseVector(mp.getMusicVectorJson()) : defaultVector();
                 })
                 .collect(Collectors.toList());
 
@@ -127,6 +136,15 @@ public class FeedService {
                 .findActiveRoomForUser(currentUserId, java.time.LocalDateTime.now());
         UUID myEventRoomId = myEventRoom.map(EventRoomMember::getEventRoomId).orElse(null);
 
+        // ⚡ Bolt: Replaced N+1 query by batch fetching event room memberships into a Set
+        Set<UUID> usersInSameEvent = new HashSet<>();
+        if (myEventRoomId != null && !nearbyUserIds.isEmpty()) {
+            List<EventRoomMember> sameEventMembers = eventRoomMemberRepository.findByEventRoomIdAndUserIdIn(myEventRoomId, nearbyUserIds);
+            for (EventRoomMember member : sameEventMembers) {
+                usersInSameEvent.add(member.getUserId());
+            }
+        }
+
         // Step 6: Build feed cards with real music scores + event boost
         List<FeedCardDto> feedCards = new ArrayList<>();
         for (int i = 0; i < nearbyUsers.size(); i++) {
@@ -137,13 +155,9 @@ public class FeedService {
             );
 
             // Boost score if both users are in the same event room
-            if (myEventRoomId != null) {
-                boolean inSameEvent = eventRoomMemberRepository
-                        .existsByEventRoomIdAndUserId(myEventRoomId, nearbyUsers.get(i).getId());
-                if (inSameEvent) {
-                    card.setInSameEvent(true);
-                    card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
-                }
+            if (usersInSameEvent.contains(nearbyUsers.get(i).getId())) {
+                card.setInSameEvent(true);
+                card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
             }
 
             feedCards.add(card);
