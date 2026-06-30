@@ -1,0 +1,3 @@
+## 2024-05-24 - N+1 Query Optimization in EventService
+**Learning:** In `EventService.java`, checking matches for users iteratively in a loop causes significant N+1 DB hits. Batching by mapping lists of UUIDs and passing them into an IN clause (`findAllById(ids)` and `findMatchesWithUsers(userId, ids)`) drastically speeds up Event Room API latency. However, you must carefully handle empty collections in Java before triggering `IN ()` SQL clauses, as some SQL dialects crash on empty IN clauses.
+**Action:** When working on array/list mapping loops over repository calls, extract lists of identifiers out of the loop and implement batch queries (`IN`). Check for `.isEmpty()` before DB calls. Use Maps and Sets to securely look up matched values O(1) in memory.
