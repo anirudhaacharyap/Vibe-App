@@ -153,8 +153,15 @@ public class ChatService {
 
         // Map each Message to MessageDto (include sender name)
         List<MessageDto> messageDtos = new ArrayList<>();
+
+        // ⚡ Bolt: Prevent N+1 queries by batch fetching users
+        List<UUID> senderIds = messages.stream().map(Message::getSenderId).distinct().toList();
+        final java.util.Map<UUID, User> senders = userRepository.findAllById(senderIds)
+            .stream()
+            .collect(java.util.stream.Collectors.toMap(User::getId, (User u) -> u, (User a, User b) -> a));
+
         for (Message msg : messages) {
-            User sender = userRepository.findById(msg.getSenderId()).orElse(null);
+            User sender = senders.get(msg.getSenderId());
             String senderName = sender != null ? sender.getName() : "Unknown";
             messageDtos.add(MessageDto.from(msg, senderName));
         }

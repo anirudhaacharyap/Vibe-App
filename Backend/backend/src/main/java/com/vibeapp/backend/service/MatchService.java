@@ -39,6 +39,23 @@ public class MatchService {
     public List<MatchDto> getMatchesForUser(UUID userId) {
         List<Match> matches = matchRepository.findAllByUserId(userId);
         List<MatchDto> matchDtos = new ArrayList<>();
+        if (matches.isEmpty()) {
+            return matchDtos;
+        }
+
+        // ⚡ Bolt: Prevent N+1 queries by batch fetching users
+        List<UUID> otherUserIds = new ArrayList<>();
+        for (Match match : matches) {
+            UUID otherUserId = match.getUserAId().equals(userId)
+                ? match.getUserBId()
+                : match.getUserAId();
+            otherUserIds.add(otherUserId);
+        }
+
+        final java.util.Map<UUID, User> otherUsers = userRepository.findAllById(otherUserIds)
+            .stream()
+            .collect(java.util.stream.Collectors.toMap(User::getId, (User u) -> u, (User a, User b) -> a));
+
 
         for (Match match : matches) {
             // Figure out who the OTHER person is in this match.
@@ -48,8 +65,7 @@ public class MatchService {
                 : match.getUserAId();
 
             // Fetch the other user's profile from the database
-            User otherUser = userRepository.findById(otherUserId)
-                .orElse(null);
+            User otherUser = otherUsers.get(otherUserId);
 
             // Skip if the other user was deleted (shouldn't happen,
             // but defensive coding)
