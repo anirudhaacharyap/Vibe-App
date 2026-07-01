@@ -1,0 +1,4 @@
+## 2024-05-18 - Hardcoded Secrets & Information Leakage
+**Vulnerability:** Several sensitive values were hardcoded throughout the codebase: JWT secret in `application.yaml`, Postgres password in `application.yaml`, `docker-compose.yml`, and `ml-service/kafka/music_consumer.py`, and Grafana admin password in `docker-compose.yml`. Additionally, Spring Boot's error handler was configured to leak error messages and binding errors.
+**Learning:** These practices are convenient for local dev but unsafe for production. We must use environment variables with fallbacks. Also, Spring Boot's `server.error.include-message` must be set to `never` to prevent stack traces or error details from reaching clients.
+**Prevention:** Always use `${ENV_VAR:-fallback}` in YAML or `os.getenv('ENV_VAR', 'fallback')` in Python for secrets. Configure Spring Boot with `server.error.include-message: never` and `server.error.include-binding-errors: never`.
