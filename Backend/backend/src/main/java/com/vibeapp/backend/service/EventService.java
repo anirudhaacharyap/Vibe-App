@@ -5,6 +5,7 @@ import com.vibeapp.backend.dto.EventRoomDto;
 import com.vibeapp.backend.metrics.VibeMetrics;
 import com.vibeapp.backend.model.EventRoom;
 import com.vibeapp.backend.model.EventRoomMember;
+import com.vibeapp.backend.model.Match;
 import com.vibeapp.backend.model.User;
 import com.vibeapp.backend.repository.*;
 import org.locationtech.jts.geom.Coordinate;
@@ -142,13 +143,30 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
+        // ⚡ Bolt: Prevent N+1 queries by batch fetching users and match statuses
+        List<UUID> otherMemberIds = allMembers.stream()
+            .map(EventRoomMember::getUserId)
+            .filter(id -> !id.equals(userId))
+            .toList();
+
+        final java.util.Map<UUID, User> otherUsers = userRepository.findAllById(otherMemberIds)
+            .stream()
+            .collect(java.util.stream.Collectors.toMap(User::getId, (User u) -> u, (User a, User b) -> a));
+
+        List<Match> myMatches = matchRepository.findAllByUserId(userId);
+        java.util.Set<UUID> myMatchUserIds = myMatches.stream()
+            .map((Match m) -> m.getUserAId().equals(userId) ? m.getUserBId() : m.getUserAId())
+            .collect(java.util.stream.Collectors.toSet());
+
+
         for (EventRoomMember m : allMembers) {
             if (m.getUserId().equals(userId)) continue; // Skip self
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
+            User u = otherUsers.get(m.getUserId());
+            if (u != null) {
+            // removed
+                // removed
+                boolean matched = myMatchUserIds.contains(u.getId());
                 memberDtos.add(new EventMemberDto(
                         u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
                 ));

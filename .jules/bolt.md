@@ -1,0 +1,3 @@
+## 2024-07-02 - Batched JPA queries
+**Learning:** Found N+1 query patterns in Java loop structures where `findById` is called inside a loop over a collection of IDs. Since Spring Boot data repositories use standard JDBC, this results in separate round-trip queries to the database for each iteration.
+**Action:** Prevent N+1 queries by extracting an ID list from the collection beforehand, calling `findAllById` (or a custom `findBy...In` query) to fetch all items at once, mapping them into an O(1) memory lookup hashmap, and accessing that map inside the loop instead. Be careful to define maps as `final` when used inside Java lambdas.
