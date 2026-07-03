@@ -1,0 +1,3 @@
+## 2024-07-03 - Fix N+1 queries in FeedService
+**Learning:** In FeedService, the generation of feed cards exhibited severe N+1 query bottlenecks where `musicProfileRepository.findByUserId` and `eventRoomMemberRepository.existsByEventRoomIdAndUserId` were called in loops for every nearby user. This can drastically reduce backend performance as the number of users in a radius scales.
+**Action:** Extracted all nearby user IDs into a list and replaced the loops with batched queries (`findByUserIdIn` and `findByEventRoomIdAndUserIdIn`). Explicitly checked if the ID list was empty before querying. Used O(1) memory lookups (`Map<UUID, MusicProfile>` and `Set<UUID>`) inside the loops to map the batch results, strictly avoiding N+1 bottlenecks.
