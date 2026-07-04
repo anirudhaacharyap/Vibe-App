@@ -1,0 +1,3 @@
+## 2024-07-04 - Adding Semantics to Feed Screen Actions
+**Learning:** The feed screen's main interaction buttons (Like, Pass, Super Like, Notifications) were using `GestureDetector` inside a `Container` without accessibility labels. When custom widgets handle tap gestures using `GestureDetector`, they need to be wrapped in a `Semantics` widget with `button: true` and a clear `label` to ensure they are announced correctly to screen reader users as interactive buttons.
+**Action:** Always verify custom interactive widgets like `GestureDetector` that act as icon buttons have a `Semantics` wrapper with an appropriate label and the `button` flag set to true.
