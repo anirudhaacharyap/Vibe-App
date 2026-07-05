@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.Set;
+import java.util.HashSet;
 
 /**
  * Feed Service — Generates the swipe feed for a user.
@@ -93,7 +95,7 @@ public class FeedService {
             distances.add(((Number) row[5]).doubleValue());
         }
 
-        // Step 3: Fetch music vectors
+        // Step 3: Fetch music vectors (Batched to prevent N+1 query)
         Optional<MusicProfile> myProfileOpt = musicProfileRepository.findByUserId(currentUserId);
         List<Float> myVector;
 
@@ -104,11 +106,25 @@ public class FeedService {
             myVector = defaultVector();
         }
 
+        List<UUID> nearbyUserIds = nearbyUsers.stream()
+                .map(User::getId)
+                .collect(Collectors.toList());
+
+        Map<UUID, MusicProfile> profilesMap = new HashMap<>();
+        if (!nearbyUserIds.isEmpty()) {
+            List<MusicProfile> profiles = musicProfileRepository.findByUserIdIn(nearbyUserIds);
+            profilesMap = profiles.stream()
+                    .collect(Collectors.toMap(MusicProfile::getUserId, p -> p, (a, b) -> a));
+        }
+
+        final Map<UUID, MusicProfile> finalProfilesMap = profilesMap;
         List<List<Float>> theirVectors = nearbyUsers.stream()
-                .map(u -> {
-                    Optional<MusicProfile> mp = musicProfileRepository.findByUserId(u.getId());
-                    return mp.map(p -> parseVector(p.getMusicVectorJson()))
-                            .orElse(defaultVector());
+                .map((User u) -> {
+                    MusicProfile mp = finalProfilesMap.get(u.getId());
+                    if (mp != null && mp.getMusicVectorJson() != null) {
+                        return parseVector(mp.getMusicVectorJson());
+                    }
+                    return defaultVector();
                 })
                 .collect(Collectors.toList());
 
@@ -128,6 +144,15 @@ public class FeedService {
         UUID myEventRoomId = myEventRoom.map(EventRoomMember::getEventRoomId).orElse(null);
 
         // Step 6: Build feed cards with real music scores + event boost
+        Set<UUID> usersInMyEvent = new HashSet<>();
+        if (myEventRoomId != null && !nearbyUserIds.isEmpty()) {
+            List<EventRoomMember> eventMembers = eventRoomMemberRepository
+                    .findByEventRoomIdAndUserIdIn(myEventRoomId, nearbyUserIds);
+            usersInMyEvent = eventMembers.stream()
+                    .map(EventRoomMember::getUserId)
+                    .collect(Collectors.toSet());
+        }
+
         List<FeedCardDto> feedCards = new ArrayList<>();
         for (int i = 0; i < nearbyUsers.size(); i++) {
             double musicScore = musicScores.size() > i
@@ -137,13 +162,9 @@ public class FeedService {
             );
 
             // Boost score if both users are in the same event room
-            if (myEventRoomId != null) {
-                boolean inSameEvent = eventRoomMemberRepository
-                        .existsByEventRoomIdAndUserId(myEventRoomId, nearbyUsers.get(i).getId());
-                if (inSameEvent) {
-                    card.setInSameEvent(true);
-                    card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
-                }
+            if (myEventRoomId != null && usersInMyEvent.contains(nearbyUsers.get(i).getId())) {
+                card.setInSameEvent(true);
+                card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
             }
 
             feedCards.add(card);
