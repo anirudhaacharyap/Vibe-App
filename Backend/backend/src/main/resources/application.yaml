@@ -48,7 +48,7 @@ spring:
     # The username and password must match what you set in
     # docker-compose.yml under POSTGRES_USER / POSTGRES_PASSWORD.
     username: vibe
-    password: localdev
+    password: ${DB_PASSWORD:localdev}
 
     # The JDBC driver class. Spring can auto-detect this from
     # the URL, but being explicit avoids surprises.
@@ -177,8 +177,8 @@ server:
   # Without this, Spring Boot returns generic "Bad Request"
   # without telling you WHY. Turn off in production.
   error:
-    include-message: always
-    include-binding-errors: always
+    include-message: never
+    include-binding-errors: never
 
 # =============================================================
 # LOGGING — Control how much detail appears in the console
