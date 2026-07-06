@@ -16,7 +16,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.stream.Collectors;
+import java.util.Set;
+import java.util.HashSet;
 
 /**
  * Feed Service — Generates the swipe feed for a user.
@@ -104,11 +108,19 @@ public class FeedService {
             myVector = defaultVector();
         }
 
+        List<UUID> nearbyUserIds = nearbyUsers.stream().map(User::getId).collect(Collectors.toList());
+
+        List<MusicProfile> batchProfiles = nearbyUserIds.isEmpty() ? new ArrayList<>() : musicProfileRepository.findByUserIdIn(nearbyUserIds);
+        final Map<UUID, MusicProfile> profileMap = batchProfiles.stream()
+                .collect(Collectors.toMap(MusicProfile::getUserId, p -> p, (p1, p2) -> p1));
+
         List<List<Float>> theirVectors = nearbyUsers.stream()
                 .map(u -> {
-                    Optional<MusicProfile> mp = musicProfileRepository.findByUserId(u.getId());
-                    return mp.map(p -> parseVector(p.getMusicVectorJson()))
-                            .orElse(defaultVector());
+                    MusicProfile mp = profileMap.get(u.getId());
+                    if (mp != null) {
+                        return parseVector(mp.getMusicVectorJson());
+                    }
+                    return defaultVector();
                 })
                 .collect(Collectors.toList());
 
@@ -127,6 +139,14 @@ public class FeedService {
                 .findActiveRoomForUser(currentUserId, java.time.LocalDateTime.now());
         UUID myEventRoomId = myEventRoom.map(EventRoomMember::getEventRoomId).orElse(null);
 
+        Set<UUID> sameEventUserIds = new HashSet<>();
+        if (myEventRoomId != null && !nearbyUserIds.isEmpty()) {
+            List<EventRoomMember> eventMembers = eventRoomMemberRepository.findByEventRoomIdAndUserIdIn(myEventRoomId, nearbyUserIds);
+            for (EventRoomMember em : eventMembers) {
+                sameEventUserIds.add(em.getUserId());
+            }
+        }
+
         // Step 6: Build feed cards with real music scores + event boost
         List<FeedCardDto> feedCards = new ArrayList<>();
         for (int i = 0; i < nearbyUsers.size(); i++) {
@@ -138,9 +158,7 @@ public class FeedService {
 
             // Boost score if both users are in the same event room
             if (myEventRoomId != null) {
-                boolean inSameEvent = eventRoomMemberRepository
-                        .existsByEventRoomIdAndUserId(myEventRoomId, nearbyUsers.get(i).getId());
-                if (inSameEvent) {
+                if (sameEventUserIds.contains(nearbyUsers.get(i).getId())) {
                     card.setInSameEvent(true);
                     card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
                 }
