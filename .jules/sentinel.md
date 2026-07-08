@@ -1,0 +1,4 @@
+## 2024-05-24 - Hardcoded Secrets & Error Information Leakage in Spring Boot
+**Vulnerability:** The application had a hardcoded JWT secret in `application.yaml` and `server.error.include-message` was set to `always`, which leaked sensitive internal stack traces and exception messages to users.
+**Learning:** Spring Boot's default error handling can easily expose internal application state and stack traces if configured to `always` include messages. Additionally, storing secrets directly in configuration files even with a warning comment is a security risk.
+**Prevention:** Always use environment variables with fallbacks for secrets in Spring Boot configuration (`${VAR_NAME:fallback}`). Never set `server.error.include-message` or `server.error.include-binding-errors` to `always` in production; default to `never`.
