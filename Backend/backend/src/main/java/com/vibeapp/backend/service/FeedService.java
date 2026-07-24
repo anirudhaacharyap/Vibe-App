@@ -104,13 +104,21 @@ public class FeedService {
             myVector = defaultVector();
         }
 
-        List<List<Float>> theirVectors = nearbyUsers.stream()
-                .map(u -> {
-                    Optional<MusicProfile> mp = musicProfileRepository.findByUserId(u.getId());
-                    return mp.map(p -> parseVector(p.getMusicVectorJson()))
-                            .orElse(defaultVector());
-                })
-                .collect(Collectors.toList());
+        List<List<Float>> theirVectors = new ArrayList<>();
+        if (!nearbyUsers.isEmpty()) {
+            List<UUID> nearbyIds = nearbyUsers.stream().map(User::getId).collect(Collectors.toList());
+            Map<UUID, MusicProfile> profileMap = musicProfileRepository.findByUserIdIn(nearbyIds).stream()
+                    .collect(Collectors.toMap(MusicProfile::getUserId, (MusicProfile p) -> p, (a, b) -> a));
+
+            theirVectors = nearbyUsers.stream()
+                    .map(u -> {
+                        MusicProfile mp = profileMap.get(u.getId());
+                        return mp != null ? parseVector(mp.getMusicVectorJson()) : defaultVector();
+                    })
+                    .collect(Collectors.toList());
+        } else {
+            theirVectors = new ArrayList<>();
+        }
 
         // Step 4: Call BatchScore via gRPC ONE TIME
         List<Float> musicScores;
@@ -127,6 +135,13 @@ public class FeedService {
                 .findActiveRoomForUser(currentUserId, java.time.LocalDateTime.now());
         UUID myEventRoomId = myEventRoom.map(EventRoomMember::getEventRoomId).orElse(null);
 
+        Set<UUID> nearbyUsersInMyEvent = new HashSet<>();
+        if (myEventRoomId != null && !nearbyUsers.isEmpty()) {
+            List<UUID> nearbyIds = nearbyUsers.stream().map(User::getId).collect(Collectors.toList());
+            List<EventRoomMember> membersInEvent = eventRoomMemberRepository.findByEventRoomIdAndUserIdIn(myEventRoomId, nearbyIds);
+            nearbyUsersInMyEvent = membersInEvent.stream().map(EventRoomMember::getUserId).collect(Collectors.toSet());
+        }
+
         // Step 6: Build feed cards with real music scores + event boost
         List<FeedCardDto> feedCards = new ArrayList<>();
         for (int i = 0; i < nearbyUsers.size(); i++) {
@@ -138,9 +153,7 @@ public class FeedService {
 
             // Boost score if both users are in the same event room
             if (myEventRoomId != null) {
-                boolean inSameEvent = eventRoomMemberRepository
-                        .existsByEventRoomIdAndUserId(myEventRoomId, nearbyUsers.get(i).getId());
-                if (inSameEvent) {
+                if (nearbyUsersInMyEvent.contains(nearbyUsers.get(i).getId())) {
                     card.setInSameEvent(true);
                     card.setFinalScore(Math.min(1.0, card.getFinalScore() + 0.3));
                 }
