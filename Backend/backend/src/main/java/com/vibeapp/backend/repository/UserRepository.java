@@ -117,4 +117,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
         @Param("radiusMeters") double radiusMeters,
         @Param("currentUserId") UUID currentUserId
     );
+
+    List<User> findAllById(Iterable<UUID> ids);
 }

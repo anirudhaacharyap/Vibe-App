@@ -142,16 +142,29 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
+        List<UUID> targetUserIds = new ArrayList<>();
         for (EventRoomMember m : allMembers) {
-            if (m.getUserId().equals(userId)) continue; // Skip self
+            if (!m.getUserId().equals(userId)) {
+                targetUserIds.add(m.getUserId());
+            }
+        }
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
-                memberDtos.add(new EventMemberDto(
-                        u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
-                ));
+        if (!targetUserIds.isEmpty()) {
+            java.util.Map<UUID, User> userMap = userRepository.findAllById(targetUserIds).stream()
+                    .collect(java.util.stream.Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+
+            java.util.Set<UUID> matchedUserIds = matchRepository.findMatchesWithUsers(userId, targetUserIds).stream()
+                    .map(m -> m.getUserAId().equals(userId) ? m.getUserBId() : m.getUserAId())
+                    .collect(java.util.stream.Collectors.toSet());
+
+            for (UUID targetId : targetUserIds) {
+                User u = userMap.get(targetId);
+                if (u != null) {
+                    boolean matched = matchedUserIds.contains(targetId);
+                    memberDtos.add(new EventMemberDto(
+                            u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
+                    ));
+                }
             }
         }
 
