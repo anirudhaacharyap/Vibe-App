@@ -1,0 +1,3 @@
+## 2024-05-24 - N+1 Queries in FeedService
+**Learning:** Found an N+1 query pattern in `FeedService.java`. For every nearby user, it was making a separate DB call to fetch their `MusicProfile` and another call to check if they were in the same `EventRoom`. In a scenario with 50 nearby users, this translates to 100+ separate DB queries per feed request, severely degrading backend performance.
+**Action:** When looping over external collections (like lists of nearby users), always extract their IDs into a List and use batched `IN` queries (e.g., `findByUserIdIn(ids)`). Map the results in-memory (`Collectors.toMap()`) for O(1) lookups to avoid N+1 bottlenecks.

@@ -18,6 +18,8 @@ public interface EventRoomMemberRepository extends JpaRepository<EventRoomMember
 
     boolean existsByEventRoomIdAndUserId(UUID eventRoomId, UUID userId);
 
+    List<EventRoomMember> findByEventRoomIdAndUserIdIn(UUID eventRoomId, List<UUID> userIds);
+
     /**
      * Find the user's current active event room membership.
      * A user can only be in one active event room at a time.
