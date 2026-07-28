@@ -1,0 +1,4 @@
+## 2024-05-18 - Fix hardcoded configuration secrets
+**Vulnerability:** Hardcoded credentials (DB, JWT secret, Grafana admin) and insecure defaults (error messaging, dev mode) were found in application.yaml and docker-compose.yml.
+**Learning:** Storing secrets in plain text within configuration files or source code exposes them to anyone with repository access, risking unauthorized system entry. Exposing full stack traces or debug messages in production can leak sensitive internal architecture details to attackers.
+**Prevention:** Always use environment variable interpolation (e.g., `${DB_PASSWORD:default}`) for sensitive configuration properties. Ensure error messages are sanitized in production (`include-message: never`) and development endpoints are disabled by default (`dev-mode: ${DEV_MODE:false}`).
