@@ -1,0 +1,4 @@
+## 2024-07-31 - Securely externalize configuration secrets
+**Vulnerability:** Hardcoded credentials and secrets (e.g., database passwords, JWT secrets, Grafana admin passwords) in `application.yaml` and `docker-compose.yml`, which can easily be exposed in version control.
+**Learning:** Storing secrets in plain text within configuration files is a critical vulnerability. Even in local development environments, secrets should be managed securely. Spring Boot and Docker Compose both support referencing environment variables with default fallback values (e.g., `${VAR:default}` and `${VAR:-default}`).
+**Prevention:** Always use environment variable references for sensitive configurations. Provide a secure default value only when necessary for local development, and ensure production environments inject strong secrets via environment variables or a secrets manager.
