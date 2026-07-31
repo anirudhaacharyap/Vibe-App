@@ -1,0 +1,3 @@
+## 2024-11-28 - FeedService N+1 Query Optimization
+**Learning:** Found an N+1 query pattern in `FeedService.getFeed` where it loops over nearby users (found via PostGIS) and fetches their `MusicProfile` and checks `EventRoomMember` individually for each user. This causes an explosion of DB queries as the number of nearby users increases.
+**Action:** Batched these queries by replacing loop lookups with `findAllById(ids)` (or `findByUserIdIn(ids)`) for `MusicProfile` and `EventRoomMember`. The batched results are then mapped into memory using `Collectors.toMap` for O(1) lookups during processing.
