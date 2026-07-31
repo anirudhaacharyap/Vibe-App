@@ -1,0 +1,3 @@
+## 2024-06-11 - Neo-Brutalist Icon Buttons Need Semantics
+**Learning:** The Flutter frontend uses a 'neo-brutalist' design pattern with custom `GestureDetector` widgets wrapping `Icon` widgets instead of standard `IconButton`s. These custom buttons lack inherent accessibility and must be explicitly wrapped in `Semantics(button: true, label: '...')` to support screen readers.
+**Action:** When working on UI in this app, always verify that custom interactive elements (like icon-only `GestureDetector`s) are properly annotated with `Semantics` widgets to ensure accessibility for visually impaired users.
