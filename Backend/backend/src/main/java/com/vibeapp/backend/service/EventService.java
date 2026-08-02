@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.Map;
 
 /**
  * EventService — Core business logic for Event Mode.
@@ -142,12 +144,24 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
-        for (EventRoomMember m : allMembers) {
-            if (m.getUserId().equals(userId)) continue; // Skip self
+        List<UUID> memberIds = allMembers.stream()
+                .map(EventRoomMember::getUserId)
+                .filter(id -> !id.equals(userId))
+                .collect(Collectors.toList());
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
+        if (memberIds.isEmpty()) {
+            return Optional.of(new EventRoomDto(
+                    room.getId(), room.getUserCount(), room.getExpiresAt(), memberDtos
+            ));
+        }
+
+        List<User> users = userRepository.findAllById(memberIds);
+        Map<UUID, User> userMap = users.stream()
+                .collect(Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+
+        for (UUID memberId : memberIds) {
+            User u = userMap.get(memberId);
+            if (u != null) {
                 boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
                 memberDtos.add(new EventMemberDto(
                         u.getId(), u.getName(), u.getAge(), u.getIntent(), matched

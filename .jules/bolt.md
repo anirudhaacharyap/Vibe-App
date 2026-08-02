@@ -1,0 +1,3 @@
+## 2024-08-02 - Optimize Backend Data Fetching Loops
+**Learning:** In Spring Boot services (`EventService`, `FeedService`), querying the database inside a loop results in critical N+1 query bottlenecks that scale linearly with user counts. Fetching all nearby profiles or event memberships individually severely impacts performance.
+**Action:** Always batch these database calls using `findAllById` or `findByUserIdIn` to retrieve data in a single query. Check for empty ID lists before querying, and then convert results into a `Map<UUID, Object>` (with a merge function `(a, b) -> a` to handle potential duplicates) for O(1) in-memory lookups within the subsequent iteration.
