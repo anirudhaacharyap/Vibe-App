@@ -1,0 +1,3 @@
+## 2024-06-25 - FeedService N+1 Query Optimization
+**Learning:** The feed generation logic had an N+1 query problem where it would fetch the music profile for each nearby user individually inside a stream map, and also check if each user was in the same event room individually inside a loop.
+**Action:** Replaced the individual queries with single batch queries (`findByUserIdIn` and `findByEventRoomIdAndUserIdIn`) using PostGIS. Extracted the IDs of nearby users, fetched all their music profiles and event room statuses at once, stored them in a map/set for O(1) lookup within the loop. This changes O(N) queries into O(1) queries.
