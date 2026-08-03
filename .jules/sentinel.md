@@ -1,0 +1,4 @@
+## 2024-05-27 - [Hardcoded Secrets Externalized]
+**Vulnerability:** Hardcoded DB password (`localdev`), JWT secret (`vibeapp-jwt-secret-key-...`), and Grafana admin password (`vibeadmin`) were present in `application.yaml` and `docker-compose.yml`.
+**Learning:** Hardcoding sensitive strings in configuration files creates significant risk of leakage via source control, breaking the principle of secret rotation and environment isolation. Spring Boot's configuration supports seamless environment variable substitution using the `${VAR:default}` syntax, and docker-compose.yml uses `${VAR:-default}`.
+**Prevention:** Always use environment variables for sensitive data like database passwords, JWT secrets, and API keys. Utilize Spring Boot's syntax (`${VAR:default}`) or Docker Compose's syntax (`${VAR:-default}`) to provide fallback defaults for local development without exposing production secrets.
