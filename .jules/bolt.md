@@ -1,0 +1,3 @@
+## 2024-08-05 - Feed Service N+1 Optimization
+**Learning:** Found an N+1 query issue in `FeedService.java`. The `getFeed` method loops through nearby users and queries `MusicProfileRepository` and `EventRoomMemberRepository` for each user to get their music profile and check if they are in the same event room. This will scale poorly as the number of nearby users grows.
+**Action:** Replaced the loop queries with batched DB queries `findByUserIdIn` for music profiles and `findByEventRoomIdAndUserIdIn` for event room memberships, storing the results in memory (Map and Set) for efficient O(1) lookups during the feed construction loop.
