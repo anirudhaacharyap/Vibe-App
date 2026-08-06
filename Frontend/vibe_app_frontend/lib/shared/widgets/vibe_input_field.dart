@@ -123,15 +123,19 @@ class _VibeInputFieldState extends State<VibeInputField> {
               focusedBorder: InputBorder.none,
               errorBorder: InputBorder.none,
               suffixIcon: widget.isPassword
-                  ? GestureDetector(
-                      onTap: () =>
-                          setState(() => _obscureText = !_obscureText),
-                      child: Icon(
-                        _obscureText
-                            ? Icons.visibility_off
-                            : Icons.visibility,
-                        color: VibeColors.outline,
-                        size: 20,
+                  ? Semantics(
+                      button: true,
+                      label: _obscureText ? 'Show password' : 'Hide password',
+                      child: GestureDetector(
+                        onTap: () =>
+                            setState(() => _obscureText = !_obscureText),
+                        child: Icon(
+                          _obscureText
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          color: VibeColors.outline,
+                          size: 20,
+                        ),
                       ),
                     )
                   : null,
