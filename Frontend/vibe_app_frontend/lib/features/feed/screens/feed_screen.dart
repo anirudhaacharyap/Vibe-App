@@ -124,9 +124,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
           ),
           const Spacer(),
           // Notification button
-          GestureDetector(
-            onTap: () {},
-            child: Container(
+          Semantics(
+            button: true,
+            label: 'Notifications',
+            child: GestureDetector(
+              onTap: () {},
+              child: Container(
               width: 40,
               height: 40,
               decoration: BoxDecoration(
@@ -139,6 +142,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 size: 20,
               ),
             ),
+          ),
           ),
           const SizedBox(width: 8),
           const VibeAvatar(
@@ -184,9 +188,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         // Pass button
-        GestureDetector(
-          onTap: () => _swiperController.swipe(CardSwiperDirection.left),
-          child: Container(
+        Semantics(
+          button: true,
+          label: 'Pass',
+          child: GestureDetector(
+            onTap: () => _swiperController.swipe(CardSwiperDirection.left),
+            child: Container(
             width: 56,
             height: 56,
             decoration: BoxDecoration(
@@ -202,13 +209,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             ),
           ),
         ),
+        ),
 
         const SizedBox(width: 16),
 
         // Super like button
-        GestureDetector(
-          onTap: () {},
-          child: Container(
+        Semantics(
+          button: true,
+          label: 'Super Like',
+          child: GestureDetector(
+            onTap: () {},
+            child: Container(
             width: 48,
             height: 48,
             decoration: BoxDecoration(
@@ -224,13 +235,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             ),
           ),
         ),
+        ),
 
         const SizedBox(width: 16),
 
         // Like button
-        GestureDetector(
-          onTap: () => _swiperController.swipe(CardSwiperDirection.right),
-          child: Container(
+        Semantics(
+          button: true,
+          label: 'Like',
+          child: GestureDetector(
+            onTap: () => _swiperController.swipe(CardSwiperDirection.right),
+            child: Container(
             width: 64,
             height: 64,
             decoration: BoxDecoration(
@@ -245,6 +260,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               size: 28,
             ),
           ),
+        ),
         ),
       ],
     );
