@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -142,13 +143,31 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
-        for (EventRoomMember m : allMembers) {
-            if (m.getUserId().equals(userId)) continue; // Skip self
+        List<UUID> memberIds = allMembers.stream()
+                .map(EventRoomMember::getUserId)
+                .filter(id -> !id.equals(userId))
+                .collect(java.util.stream.Collectors.toList());
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
+        if (memberIds.isEmpty()) {
+            return Optional.of(new EventRoomDto(
+                    room.getId(), room.getUserCount(), room.getExpiresAt(), memberDtos
+            ));
+        }
+
+        Map<UUID, User> usersMap = userRepository.findAllById(memberIds).stream()
+                .collect(java.util.stream.Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+
+        // Get matches for current user specifically with the other members
+        java.util.Set<UUID> matchedUserIds = matchRepository.findMatchesWithUsers(userId, memberIds).stream()
+                .map(m -> m.getUserAId().equals(userId) ? m.getUserBId() : m.getUserAId())
+                .collect(java.util.stream.Collectors.toSet());
+
+        for (EventRoomMember m : allMembers) {
+            if (m.getUserId().equals(userId)) continue;
+
+            User u = usersMap.get(m.getUserId());
+            if (u != null) {
+                boolean matched = matchedUserIds.contains(u.getId());
                 memberDtos.add(new EventMemberDto(
                         u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
                 ));
