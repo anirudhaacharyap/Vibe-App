@@ -10,4 +10,5 @@ import java.util.UUID;
 @Repository
 public interface MusicProfileRepository extends JpaRepository<MusicProfile, UUID> {
     Optional<MusicProfile> findByUserId(UUID userId);
+    java.util.List<MusicProfile> findByUserIdIn(java.util.Collection<UUID> userIds);
 }
