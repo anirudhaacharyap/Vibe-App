@@ -177,9 +177,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               style: VibeTextStyles.labelMd,
             ),
           ),
-          GestureDetector(
-            onTap: () => setState(() => _showMusicBanner = false),
-            child: const Icon(Icons.close, color: VibeColors.ink, size: 16),
+          Semantics(
+            button: true,
+            label: 'Close Banner',
+            child: GestureDetector(
+              onTap: () => setState(() => _showMusicBanner = false),
+              child: const Icon(Icons.close, color: VibeColors.ink, size: 16),
+            ),
           ),
         ],
       ),
@@ -289,20 +293,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          GestureDetector(
-            onTap: _sendMessage,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: VibeColors.primary,
-                border: Border.all(color: VibeColors.ink, width: 2),
-                borderRadius: BorderRadius.zero,
-              ),
-              child: const Icon(
-                Icons.arrow_upward,
-                color: Colors.white,
-                size: 24,
+          Semantics(
+            button: true,
+            label: 'Send Message',
+            child: GestureDetector(
+              onTap: _sendMessage,
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: VibeColors.primary,
+                  border: Border.all(color: VibeColors.ink, width: 2),
+                  borderRadius: BorderRadius.zero,
+                ),
+                child: const Icon(
+                  Icons.arrow_upward,
+                  color: Colors.white,
+                  size: 24,
+                ),
               ),
             ),
           ),
