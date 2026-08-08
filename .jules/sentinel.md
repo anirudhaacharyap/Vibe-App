@@ -1,0 +1,4 @@
+## 2026-08-08 - Secure Production Configurations in Spring Boot
+**Vulnerability:** Application was running with development configurations enabled (`dev-mode: true`, `server.error.include-message: always`, `server.error.include-binding-errors: always`). This exposed sensitive debug endpoints (`DevController`) and leaked internal stack traces and application details through error responses.
+**Learning:** Returning detailed error messages directly from the framework in production is a security risk, and debug endpoints must never be active in production builds as they can allow unauthorized simulation of events or bypass standard business logic.
+**Prevention:** Ensure `server.error.include-message` and `server.error.include-binding-errors` are set to `never`, and `dev-mode` is set to `false` in production `application.yaml`.
