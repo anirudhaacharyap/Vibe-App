@@ -6,6 +6,7 @@ import com.vibeapp.backend.metrics.VibeMetrics;
 import com.vibeapp.backend.model.EventRoom;
 import com.vibeapp.backend.model.EventRoomMember;
 import com.vibeapp.backend.model.User;
+import com.vibeapp.backend.model.Match;
 import com.vibeapp.backend.repository.*;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -142,16 +144,31 @@ public class EventService {
         List<EventRoomMember> allMembers = memberRepository.findByEventRoomId(room.getId());
         List<EventMemberDto> memberDtos = new ArrayList<>();
 
+        List<UUID> memberIds = new ArrayList<>();
         for (EventRoomMember m : allMembers) {
-            if (m.getUserId().equals(userId)) continue; // Skip self
+            if (!m.getUserId().equals(userId)) {
+                memberIds.add(m.getUserId());
+            }
+        }
 
-            Optional<User> userOpt = userRepository.findById(m.getUserId());
-            if (userOpt.isPresent()) {
-                User u = userOpt.get();
-                boolean matched = matchRepository.existsBetweenUsers(userId, u.getId());
-                memberDtos.add(new EventMemberDto(
-                        u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
-                ));
+        if (!memberIds.isEmpty()) {
+            List<User> users = userRepository.findAllById(memberIds);
+            Map<UUID, User> userMap = users.stream().collect(java.util.stream.Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+            List<Match> matches = matchRepository.findMatchesBetweenUserAndOthers(userId, memberIds);
+            java.util.Set<UUID> matchedUserIds = new java.util.HashSet<>();
+            for (Match match : matches) {
+                if (match.getUserAId().equals(userId)) matchedUserIds.add(match.getUserBId());
+                else if (match.getUserBId().equals(userId)) matchedUserIds.add(match.getUserAId());
+            }
+
+            for (UUID mId : memberIds) {
+                User u = userMap.get(mId);
+                if (u != null) {
+                    boolean matched = matchedUserIds.contains(u.getId());
+                    memberDtos.add(new EventMemberDto(
+                            u.getId(), u.getName(), u.getAge(), u.getIntent(), matched
+                    ));
+                }
             }
         }
 
